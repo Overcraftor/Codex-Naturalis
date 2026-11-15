@@ -22,7 +22,7 @@ bool Manuscrit::peutPoser(const Carte& c, bool recto, int x, int y) const {
         const std::optional<Placement> voisin = getPlacement(coords.first, coords.second);
         if (voisin.has_value()) {
             // on récupère la face
-            const Face& faceVoisine = voisin->recto ? voisin->carte->getRecto() : voisin->.carte->getVerso();
+            const Face& faceVoisine = voisin->recto ? voisin->carte->getRecto() : voisin->carte->getVerso();
 
             // si le coin n'est pas visible, la carte n'est pas posable
             if (!faceVoisine.getCoin(coinCible).isVisible()) return false;

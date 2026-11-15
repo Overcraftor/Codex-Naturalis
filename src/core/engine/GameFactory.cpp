@@ -77,10 +77,10 @@ std::vector<const CartePiochable*> GameFactory::genererCartesRessources()
         if (item.contains("points") && item["points"] > 0)
             regle = new PointsFixes(item["points"]);
 
-        Face recto = Face(coinsRecto, {}, {}, regle);
-        Face verso = Face(coinsVerso, {regne}, {});
+        Face* recto = new Face(coinsRecto, {}, {}, regle);
+        Face* verso = new Face(coinsVerso, {regne}, {});
 
-        cartes.push_back(new CarteRessource(std::move(recto), std::move(verso), regne));
+        cartes.push_back(new CarteRessource(recto, verso, regne));
     }
 
     return cartes;
@@ -149,10 +149,10 @@ std::vector<const CartePiochable*> GameFactory::genererCartesDorures()
             }
         }
 
-        Face recto = Face(coinsRecto, {}, coutRecto, regle);
-        Face verso = Face(coinsVerso, {regne}, {});
+        Face* recto = new Face(coinsRecto, {}, coutRecto, regle);
+        Face* verso = new Face(coinsVerso, {regne}, {});
 
-        cartes.push_back(new CarteRessource(std::move(recto), std::move(verso), regne));
+        cartes.push_back(new CarteRessource(recto, verso, regne));
     }
 
     return cartes;
@@ -175,7 +175,7 @@ std::vector<const CarteDepart*> GameFactory::genererCartesDepart()
             creerCoin(PositionCoin::BG, item["recto"]["BG"]),
             creerCoin(PositionCoin::BD, item["recto"]["BD"])
         };
-        Face recto(coinsRecto, {}, {}, nullptr);
+        Face* recto = new Face(coinsRecto, {}, {}, nullptr);
 
         std::array<Coin, 4> coinsVerso = {
             creerCoin(PositionCoin::HG, item["verso"]["HG"]),
@@ -191,9 +191,9 @@ std::vector<const CarteDepart*> GameFactory::genererCartesDepart()
             }
         }
 
-        Face verso(coinsVerso, centreVerso, {}, nullptr);
+        Face* verso = new Face(coinsVerso, centreVerso, {}, nullptr);
 
-        cartes.push_back(new CarteDepart(std::move(recto), std::move(verso)));
+        cartes.push_back(new CarteDepart(recto, verso));
     }
 
     return cartes;

@@ -1,5 +1,4 @@
 #include "Objectif.h"
-#include "board/Manuscrit.h"
 
 int ObjectifRessources::evaluer(const Manuscrit& m) const {
     // TODO : points * (nombre de ressources visibles / quantite)
