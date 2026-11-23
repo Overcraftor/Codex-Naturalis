@@ -1,6 +1,5 @@
 #pragma once
 
-#include <map>
 #include <utility>
 #include <vector>
 #include "Types.h"
@@ -44,19 +43,12 @@ public:
 };
 
 
-// un motif = 3 cartes : un decalage (dx, dy) par rapport a la premiere carte et le regne attendu
-struct CaseMotif {
-    int dx;
-    int dy;
-    Resource regne;
-};
-
 class ObjectifMotif : public Objectif {
-    std::vector<CaseMotif> motif;
+    std::vector<std::pair<int, int>> offsets;
+    std::vector<Resource> regnesCibles;
 
 public:
-    ObjectifMotif(const int pts, std::vector<CaseMotif> cases)
-        : Objectif(pts), motif(std::move(cases)) {}
+    ObjectifMotif(int pts, std::vector<std::pair<int, int>> positionsRelatives, std::vector<Resource> regne);
 
     int evaluer(const Manuscrit& m) const override;
 };
