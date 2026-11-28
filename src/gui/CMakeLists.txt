@@ -16,6 +16,8 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(Codex_GUI
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
+        vuecarte.h vuecarte.cpp
+        vuepartie.h vuepartie.cpp
     )
 endif()
 
