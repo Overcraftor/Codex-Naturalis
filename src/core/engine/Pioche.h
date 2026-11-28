@@ -27,9 +27,11 @@ public:
 };
 
 class PiocheRessource : public Pioche {
+public :
     explicit PiocheRessource(std::vector<const CartePiochable*> cartesInitiales);
 };
 
 class PiocheDorure : public Pioche {
+public :
     explicit PiocheDorure(std::vector<const CartePiochable*> cartesInitiales);
 };

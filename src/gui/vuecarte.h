@@ -16,6 +16,7 @@ public:
     void setCarte(const Carte* c, bool recto = true);
     void setFaceRecto(bool recto);
     void setSelected(bool selected);
+    void rafraichirAffichage();
 signals:
     void carteClicked(VueCarte* vc);
 private:
@@ -23,7 +24,6 @@ private:
     bool estRecto = true;
     bool estSelectionnee = false;
 
-    void rafraichirAffichage();
 };
 
 #endif // VUECARTE_H
