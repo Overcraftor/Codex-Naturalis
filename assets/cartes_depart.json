@@ -2,33 +2,97 @@
   {
     "id": 81,
     "recto": {
-      "HG": "VIDE",
-      "HD": "VIDE",
-      "BG": "CHAMPIGNON",
-      "BD": "VEGETAL"
+      "HG": "CHAMPIGNON",
+      "HD": "VEGETAL",
+      "BG": "INSECTE",
+      "BD": "ANIMAL"
     },
     "verso": {
-      "HG": "INVISIBLE",
-      "HD": "VIDE",
-      "BG": "VIDE",
-      "BD": "INVISIBLE",
-      "centre": ["INSECTE", "ANIMAL"]
+      "HG": "VIDE",
+      "HD": "VEGETAL",
+      "BG": "INSECTE",
+      "BD": "VIDE",
+      "centre": ["INSECTE"]
     }
   },
   {
     "id": 82,
     "recto": {
+      "HG": "VEGETAL",
+      "HD": "ANIMAL",
+      "BG": "CHAMPIGNON",
+      "BD": "INSECTE"
+    },
+    "verso": {
       "HG": "ANIMAL",
       "HD": "VIDE",
       "BG": "VIDE",
+      "BD": "CHAMPIGNON",
+      "centre": ["CHAMPIGNON"]
+    }
+  }
+  {
+    "id": 83,
+    "recto": {
+      "HG": "INSECTE",
+      "HD": "ANIMAL",
+      "BG": "CHAMPIGNON",
+      "BD": "VEGETAL"
+    },
+    "verso": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "VIDE",
+      "centre": ["VEGETAL", "CHAMPIGNON"]
+    }
+  }
+  {
+    "id": 84,
+    "recto": {
+      "HG": "VEGETAL",
+      "HD": "INSECTE",
+      "BG": "ANIMAL",
+      "BD": "CHAMPIGNON"
+    },
+    "verso": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "VIDE",
+      "centre": ["ANIMAL", "INSECTE"]
+    }
+  }
+  {
+    "id": 85,
+    "recto": {
+      "HG": "CHAMPIGNON",
+      "HD": "ANIMAL",
+      "BG": "VEGETAL",
       "BD": "INSECTE"
     },
     "verso": {
       "HG": "VIDE",
-      "HD": "INVISIBLE",
+      "HD": "VIDE",
       "BG": "INVISIBLE",
-      "BD": "VIDE",
-      "centre": ["CHAMPIGNON", "VEGETAL", "INSECTE"]
+      "BD": "INVISIBLE",
+      "centre": ["VEGETAL", "ANIMAL", "CHAMPIGNON"]
+    }
+  }
+  {
+    "id": 86,
+    "recto": {
+      "HG": "INSECTE",
+      "HD": "CHAMPIGNON",
+      "BG": "VEGETAL",
+      "BD": "ANIMAL"
+    },
+    "verso": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "INVISIBLE",
+      "BD": "INVISIBLE",
+      "centre": ["ANIMAL","INSECTE","VEGETAL"]
     }
   }
 ]

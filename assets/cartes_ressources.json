@@ -6,19 +6,19 @@
     "recto": {
       "HG": "CHAMPIGNON",
       "HD": "VIDE",
-      "BG": "VEGETAL",
+      "BG": "CHAMPIGNON",
       "BD": "INVISIBLE"
     }
   },
   {
     "id": 2,
     "regne": "CHAMPIGNON",
-    "points": 0,
+    "points": 1,
     "recto": {
       "HG": "VIDE",
-      "HD": "INVISIBLE",
-      "BG": "CHAMPIGNON",
-      "BD": "PARCHEMIN"
+      "HD": "CHAMPIGNON",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
     }
   },
   {
@@ -26,10 +26,417 @@
     "regne": "CHAMPIGNON",
     "points": 0,
     "recto": {
+      "HG": "INVISIBLE",
+      "HD": "PLUME",
+      "BG": "VEGETAL",
+      "BD": "CHAMPIGNON"
+    }
+  }
+    {
+    "id": 4,
+    "regne": "CHAMPIGNON",
+    "points": 0,
+    "recto": {
+      "HG": "CHAMPIGNON",
+      "HD": "INSECTE",
+      "BG": "PARCHEMIN",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 5,
+    "regne": "CHAMPIGNON",
+    "points": 0,
+    "recto": {
+      "HG": "ENCRIER",
+      "HD": "CHAMPIGNON",
+      "BG": "INVISIBLE",
+      "BD": "ANIMAL"
+    }
+  },
+  {
+    "id": 6,
+    "regne": "CHAMPIGNON",
+    "points": 0,
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "CHAMPIGNON",
+      "BD": "CHAMPIGNON"
+    }
+  }
+    {
+    "id": 7,
+    "regne": "CHAMPIGNON",
+    "points": 1,
+    "recto": {
+      "HG": "CHAMPIGNON",
+      "HD": "INVISIBLE",
+      "BG": "VIDE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 8,
+    "regne": "CHAMPIGNON",
+    "points": 0,
+    "recto": {
+      "HG": "CHAMPIGNON",
+      "HD": "CHAMPIGNON",
+      "BG": "INVISIBLE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 9,
+    "regne": "CHAMPIGNON",
+    "points": 0,
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "CHAMPIGNON",
+      "BG": "VIDE",
+      "BD": "CHAMPIGNON"
+    }
+  }
+  {
+    "id": 10,
+    "regne": "CHAMPIGNON",
+    "points": 0,
+    "recto": {
       "HG": "VIDE",
       "HD": "INVISIBLE",
       "BG": "CHAMPIGNON",
       "BD": "PARCHEMIN"
+    }
+  }
+  {
+    "id": 11,
+    "regne": "INSECTE",
+    "points": 1,
+    "recto": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "INVISIBLE",
+      "BD": "INSECTE"
+    }
+  },
+  {
+    "id": 12,
+    "regne": "INSECTE",
+    "points": 0,
+    "recto": {
+      "HG": "PARCHEMIN",
+      "HD": "INSECTE",
+      "BG": "INVISIBLE",
+      "BD": "CHAMPIGNON"
+    }
+  },
+  {
+    "id": 13,
+    "regne": "INSECTE",
+    "points": 0,
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INSECTE",
+      "BG": "INVISIBLE",
+      "BD": "INSECTE"
+    }
+  }
+    {
+    "id": 14,
+    "regne": "INSECTE",
+    "points": 1,
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "INSECTE",
+      "BG": "VIDE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 15,
+    "regne": "INSECTE",
+    "points": 0,
+    "recto": {
+      "HG": "INSECTE",
+      "HD": "VEGETAL",
+      "BG": "ENCRIER",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 16,
+    "regne": "INSECTE",
+    "points": 0,
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "PLUME",
+      "BG": "ANIMAL",
+      "BD": "INSECTE"
+    }
+  }
+    {
+    "id": 17,
+    "regne": "INSECTE",
+    "points": 1,
+    "recto": {
+      "HG": "INSECTE",
+      "HD": "INVISIBLE",
+      "BG": "VIDE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 18,
+    "regne": "INSECTE",
+    "points": 0,
+    "recto": {
+      "HG": "INSECTE",
+      "HD": "INVISIBLE",
+      "BG": "INSECTE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 19,
+    "regne": "INSECTE",
+    "points": 0,
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VIDE",
+      "BG": "INSECTE",
+      "BD": "INSECTE"
+    }
+  }
+  {
+    "id": 20,
+    "regne": "INSECTE",
+    "points": 0,
+    "recto": {
+      "HG": "INSECTE",
+      "HD": "INSECTE",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
+    }
+  }
+  {
+    "id": 21,
+    "regne": "ANIMAL",
+    "points": 0,
+    "recto": {
+      "HG": "VIDE",
+      "HD": "ANIMAL",
+      "BG": "INVISIBLE",
+      "BD": "ANIMAL"
+    }
+  },
+  {
+    "id": 22,
+    "regne": "ANIMAL",
+    "points": 0,
+    "recto": {
+      "HG": "ANIMAL",
+      "HD": "ANIMAL",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 23,
+    "regne": "ANIMAL",
+    "points": 1,
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VIDE",
+      "BG": "ANIMAL",
+      "BD": "VIDE"
+    }
+  }
+    {
+    "id": 24,
+    "regne": "ANIMAL",
+    "points": 1,
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "VIDE",
+      "BD": "ANIMAL"
+    }
+  },
+  {
+    "id": 25,
+    "regne": "ANIMAL",
+    "points": 0,
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "INSECTE",
+      "BG": "ENCRIER",
+      "BD": "ANIMAL"
+    }
+  },
+  {
+    "id": 26,
+    "regne": "ANIMAL",
+    "points": 0,
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VIDE",
+      "BG": "ANIMAL",
+      "BD": "ANIMAL"
+    }
+  }
+    {
+    "id": 27,
+    "regne": "ANIMAL",
+    "points": 1,
+    "recto": {
+      "HG": "VIDE",
+      "HD": "ANIMAL",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 28,
+    "regne": "ANIMAL",
+    "points": 0,
+    "recto": {
+      "HG": "ANIMAL",
+      "HD": "INVISIBLE",
+      "BG": "ANIMAL",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 29,
+    "regne": "ANIMAL",
+    "points": 0,
+    "recto": {
+      "HG": "PLUME",
+      "HD": "INVISIBLE",
+      "BG": "ANIMAL",
+      "BD": "CHAMPIGNON"
+    }
+  }
+  {
+    "id": 30,
+    "regne": "ANIMAL",
+    "points": 0,
+    "recto": {
+      "HG": "VEGETAL",
+      "HD": "ANIMAL",
+      "BG": "INVISIBLE",
+      "BD": "PARCHEMIN"
+    }
+  }
+  {
+    "id": 31,
+    "regne": "VEGETAL",
+    "points": 1,
+    "recto": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "INVISIBLE",
+      "BD": "VEGETAL"
+    }
+  },
+  {
+    "id": 32,
+    "regne": "VEGETAL",
+    "points": 0,
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VEGETAL",
+      "BG": "VIDE",
+      "BD": "VEGETAL"
+    }
+  },
+  {
+    "id": 33,
+    "regne": "VEGETAL",
+    "points": 1,
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VEGETAL",
+      "BG": "VIDE",
+      "BD": "VIDE"
+    }
+  }
+    {
+    "id": 34,
+    "regne": "VEGETAL",
+    "points": 0,
+    "recto": {
+      "HG": "VEGETAL",
+      "HD": "VEGETAL",
+      "BG": "INVISIBLE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 35,
+    "regne": "VEGETAL",
+    "points": 0,
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "INSECTE",
+      "BG": "PLUME",
+      "BD": "VEGETAL"
+    }
+  },
+  {
+    "id": 36,
+    "regne": "VEGETAL",
+    "points": 0,
+    "recto": {
+      "HG": "PARCHEMIN",
+      "HD": "INVISIBLE",
+      "BG": "VEGETAL",
+      "BD": "ANIMAL"
+    }
+  }
+    {
+    "id": 37,
+    "regne": "VEGETAL",
+    "points": 0,
+    "recto": {
+      "HG": "CHAMPIGNON",
+      "HD": "VEGETAL",
+      "BG": "INVISIBLE",
+      "BD": "ENCRIER"
+    }
+  },
+  {
+    "id": 38,
+    "regne": "VEGETAL",
+    "points": 1,
+    "recto": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "VEGETAL",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 39,
+    "regne": "VEGETAL",
+    "points": 0,
+    "recto": {
+      "HG": "VEGETAL",
+      "HD": "VIDE",
+      "BG": "VEGETAL",
+      "BD": "INVISIBLE"
+    }
+  }
+  {
+    "id": 40,
+    "regne": "VEGETAL",
+    "points": 0,
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "VEGETAL",
+      "BD": "VEGETAL"
     }
   }
 ]
