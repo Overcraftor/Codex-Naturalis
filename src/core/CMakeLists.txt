@@ -14,7 +14,9 @@ target_sources(CoreLib
             board/Manuscrit.h
             engine/Pioche.h
             engine/GameFactory.h
-            players/Participant.h)
+            players/Participant.h
+            players/Joueur.h
+            players/Tybor.h)
 
 
 include(FetchContent)
