@@ -19,15 +19,15 @@ private:
 
 public:
     Tybor();
-    ~Tybor() override = default;
+    ~Tybor() = default;
 
     // Getters 
     const std::vector<const CartePiochable*>& getCartesCollectees() const { return cartesCollectees; }
     int getNbCartesRegne(Resource regne) const;
 
-    // Tour de jeu de Tybor : retire 1 carte du marché et marque ses points immédiats
-    void jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) override;
+    // Tour de jeu de Tybor : retire 1 carte et marque ses points 
+    void jouerTour(Pioche& piocheRessource, Pioche& piocheDorure);
 
     // Évalue les 2 objectifs de Tybor en fin de partie
-    int calculerScoreFinal() const override;
+    int calculerScoreFinal() const;
 };

@@ -20,5 +20,16 @@
       "BG": "CHAMPIGNON",
       "BD": "PARCHEMIN"
     }
+  },
+  {
+    "id": 3,
+    "regne": "CHAMPIGNON",
+    "points": 0,
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "CHAMPIGNON",
+      "BD": "PARCHEMIN"
+    }
   }
 ]
