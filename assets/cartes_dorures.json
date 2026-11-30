@@ -1,10 +1,46 @@
 [
   {
     "id": 41,
-    "regne": "ANIMAL",
+    "regne": "VEGETAL",
     "cout": {
-      "ANIMAL": 2,
-      "VEGETAL": 1
+      "ANIMAL": 1,
+      "VEGETAL": 3
+    },
+    "points": {
+      "type": "PAR_COIN",
+      "valeur": 2
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 42,
+    "regne": "VEGETAL",
+    "cout": {
+      "ANIMAL": 1,
+      "VEGETAL": 2
+    },
+    "points": {
+      "type": "PAR_OBJET",
+      "valeur": 1,
+      "objet": "ENCRIER"
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "ENCRIER",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 43,
+    "regne": "VEGETAL",
+    "cout": {
+      "VEGETAL": 3
     },
     "points": {
       "type": "FIXE",
@@ -14,7 +50,669 @@
       "HG": "VIDE",
       "HD": "INVISIBLE",
       "BG": "PLUME",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 44,
+    "regne": "VEGETAL",
+    "cout": {
+      "INSECTE": 1,
+      "VEGETAL": 2
+    },
+    "points": {
+      "type": "PAR_OBJET",
+      "valeur": 1,
+      "objet": "PLUME"
+    },
+    "recto": {
+      "HG": "PLUME",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 45,
+    "regne": "VEGETAL",
+    "cout": {
+      "CHAMPIGNON": 1,
+      "VEGETAL": 3
+    },
+    "points": {
+      "type": "PAR_COIN",
+      "valeur": 2
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "VIDE",
       "BD": "VIDE"
+    }
+  },
+  {
+    "id": 46,
+    "regne": "VEGETAL",
+    "cout": {
+      "VEGETAL": 3
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 3
+    },
+    "recto": {
+      "HG": "PARCHEMIN",
+      "HD": "VIDE",
+      "BG": "INVISIBLE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 47,
+    "regne": "VEGETAL",
+    "cout": {
+      "VEGETAL": 5
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 5
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "INVISIBLE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 48,
+    "regne": "VEGETAL",
+    "cout": {
+      "INSECTE": 1,
+      "VEGETAL": 3
+    },
+    "points": {
+      "type": "PAR_COIN",
+      "valeur": 2
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 49,
+    "regne": "VEGETAL",
+    "cout": {
+      "VEGETAL": 3
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 3
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "ENCRIER",
+      "BG": "INVISIBLE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 50,
+    "regne": "VEGETAL",
+    "cout": {
+      "CHAMPIGNON": 1,
+      "VEGETAL": 2
+    },
+    "points": {
+      "type": "PAR_OBJET",
+      "valeur": 1,
+      "objet": "PARCHEMIN"
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "PARCHEMIN",
+      "BG": "INVISIBLE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 51,
+    "regne": "ANIMAL",
+    "cout": {
+      "ANIMAL": 5
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 5
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VIDE",
+      "BG": "INVISIBLE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 52,
+    "regne": "ANIMAL",
+    "cout": {
+      "ANIMAL": 3
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 3
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "PARCHEMIN",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 53,
+    "regne": "ANIMAL",
+    "cout": {
+      "ANIMAL": 3
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 3
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VIDE",
+      "BG": "INVISIBLE",
+      "BD": "PLUME"
+    }
+  },
+  {
+    "id": 54,
+    "regne": "ANIMAL",
+    "cout": {
+      "ANIMAL": 3
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 3
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "ENCRIER",
+      "BG": "INVISIBLE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 55,
+    "regne": "ANIMAL",
+    "cout": {
+      "ANIMAL": 2,
+      "VEGETAL": 1
+    },
+    "points": {
+      "type": "PAR_OBJET",
+      "valeur": 1,
+      "objet": "PARCHEMIN"
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "PARCHEMIN"
+    }
+  },
+  {
+    "id": 56,
+    "regne": "ANIMAL",
+    "cout": {
+      "ANIMAL": 2,
+      "INSECTE": 1
+    },
+    "points": {
+      "type": "PAR_OBJET",
+      "valeur": 1,
+      "objet": "ENCRIER"
+    },
+    "recto": {
+      "HG": "ENCRIER",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 57,
+    "regne": "ANIMAL",
+    "cout": {
+      "ANIMAL": 3,
+      "VEGETAL": 1
+    },
+    "points": {
+      "type": "PAR_COIN",
+      "valeur": 2
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 58,
+    "regne": "ANIMAL",
+    "cout": {
+      "ANIMAL": 3,
+      "INSECTE": 1
+    },
+    "points": {
+      "type": "PAR_COIN",
+      "valeur": 2
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 59,
+    "regne": "ANIMAL",
+    "cout": {
+      "ANIMAL": 3,
+      "CHAMPIGNON": 1
+    },
+    "points": {
+      "type": "PAR_COIN",
+      "valeur": 2
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "VIDE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 60,
+    "regne": "ANIMAL",
+    "cout": {
+      "ANIMAL": 2,
+      "CHAMPIGNON": 1
+    },
+    "points": {
+      "type": "PAR_OBJET",
+      "valeur": 1,
+      "objet": "PLUME"
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "PLUME",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 61,
+    "regne": "CHAMPIGNON",
+    "cout": {
+      "VEGETAL": 1,
+      "CHAMPIGNON": 3
+    },
+    "points": {
+      "type": "PAR_COIN",
+      "valeur": 2
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 62,
+    "regne": "CHAMPIGNON",
+    "cout": {
+      "INSECTE": 1,
+      "CHAMPIGNON": 2
+    },
+    "points": {
+      "type": "PAR_OBJET",
+      "valeur": 1,
+      "objet": "PARCHEMIN"
+    },
+    "recto": {
+      "HG": "PARCHEMIN",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 63,
+    "regne": "CHAMPIGNON",
+    "cout": {
+      "CHAMPIGNON": 3
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 3
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "ENCRIER",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 64,
+    "regne": "CHAMPIGNON",
+    "cout": {
+      "ANIMAL": 1,
+      "CHAMPIGNON": 3
+    },
+    "points": {
+      "type": "PAR_COIN",
+      "valeur": 2
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "INVISIBLE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 65,
+    "regne": "CHAMPIGNON",
+    "cout": {
+      "CHAMPIGNON": 3
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 3
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "PARCHEMIN",
+      "BG": "INVISIBLE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 66,
+    "regne": "CHAMPIGNON",
+    "cout": {
+      "ANIMAL": 1,
+      "CHAMPIGNON": 2
+    },
+    "points": {
+      "type": "PAR_OBJET",
+      "valeur": 1,
+      "objet": "PLUME"
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "PLUME"
+    }
+  },
+  {
+    "id": 67,
+    "regne": "CHAMPIGNON",
+    "cout": {
+      "CHAMPIGNON": 3
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 3
+    },
+    "recto": {
+      "HG": "PLUME",
+      "HD": "VIDE",
+      "BG": "INVISIBLE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 68,
+    "regne": "CHAMPIGNON",
+    "cout": {
+      "CHAMPIGNON": 5
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 5
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "INVISIBLE",
+      "BG": "VIDE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 69,
+    "regne": "CHAMPIGNON",
+    "cout": {
+      "VEGETAL": 1,
+      "CHAMPIGNON": 2
+    },
+    "points": {
+      "type": "PAR_OBJET",
+      "valeur": 1,
+      "objet": "ENCRIER"
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "ENCRIER",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 70,
+    "regne": "CHAMPIGNON",
+    "cout": {
+      "INSECTE": 1,
+      "CHAMPIGNON": 3
+    },
+    "points": {
+      "type": "PAR_COIN",
+      "valeur": 2
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "VIDE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 71,
+    "regne": "INSECTE",
+    "cout": {
+      "VEGETAL": 1,
+      "INSECTE": 2
+    },
+    "points": {
+      "type": "PAR_OBJET",
+      "valeur": 1,
+      "objet": "PLUME"
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "PLUME",
+      "BG": "VIDE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 72,
+    "regne": "INSECTE",
+    "cout": {
+      "ANIMAL": 1,
+      "INSECTE": 2
+    },
+    "points": {
+      "type": "PAR_OBJET",
+      "valeur": 1,
+      "objet": "ENCRIER"
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "ENCRIER",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 73,
+    "regne": "INSECTE",
+    "cout": {
+      "CHAMPIGNON": 1,
+      "INSECTE": 2
+    },
+    "points": {
+      "type": "PAR_OBJET",
+      "valeur": 1,
+      "objet": "PARCHEMIN"
+    },
+    "recto": {
+      "HG": "PARCHEMIN",
+      "HD": "VIDE",
+      "BG": "INVISIBLE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 74,
+    "regne": "INSECTE",
+    "cout": {
+      "VEGETAL": 1,
+      "INSECTE": 3
+    },
+    "points": {
+      "type": "PAR_COIN",
+      "valeur": 2
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 75,
+    "regne": "INSECTE",
+    "cout": {
+      "ANIMAL": 1,
+      "INSECTE": 3
+    },
+    "points": {
+      "type": "PAR_COIN",
+      "valeur": 2
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VIDE",
+      "BG": "VIDE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 76,
+    "regne": "INSECTE",
+    "cout": {
+      "CHAMPIGNON": 1,
+      "INSECTE": 3
+    },
+    "points": {
+      "type": "PAR_COIN",
+      "valeur": 2
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "VIDE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 77,
+    "regne": "INSECTE",
+    "cout": {
+      "INSECTE": 3
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 3
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "VIDE",
+      "BG": "INVISIBLE",
+      "BD": "PLUME"
+    }
+  },
+  {
+    "id": 78,
+    "regne": "INSECTE",
+    "cout": {
+      "INSECTE": 3
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 3
+    },
+    "recto": {
+      "HG": "ENCRIER",
+      "HD": "INVISIBLE",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
+    }
+  },
+  {
+    "id": 79,
+    "regne": "INSECTE",
+    "cout": {
+      "INSECTE": 3
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 3
+    },
+    "recto": {
+      "HG": "INVISIBLE",
+      "HD": "PARCHEMIN",
+      "BG": "INVISIBLE",
+      "BD": "VIDE"
+    }
+  },
+  {
+    "id": 80,
+    "regne": "INSECTE",
+    "cout": {
+      "INSECTE": 5
+    },
+    "points": {
+      "type": "FIXE",
+      "valeur": 5
+    },
+    "recto": {
+      "HG": "VIDE",
+      "HD": "INVISIBLE",
+      "BG": "VIDE",
+      "BD": "INVISIBLE"
     }
   }
 ]

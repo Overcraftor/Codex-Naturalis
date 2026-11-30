@@ -31,8 +31,8 @@
       "BG": "VEGETAL",
       "BD": "CHAMPIGNON"
     }
-  }
-    {
+  },
+  {
     "id": 4,
     "regne": "CHAMPIGNON",
     "points": 0,
@@ -64,8 +64,8 @@
       "BG": "CHAMPIGNON",
       "BD": "CHAMPIGNON"
     }
-  }
-    {
+  },
+  {
     "id": 7,
     "regne": "CHAMPIGNON",
     "points": 1,
@@ -97,7 +97,7 @@
       "BG": "VIDE",
       "BD": "CHAMPIGNON"
     }
-  }
+  },
   {
     "id": 10,
     "regne": "CHAMPIGNON",
@@ -108,7 +108,7 @@
       "BG": "CHAMPIGNON",
       "BD": "PARCHEMIN"
     }
-  }
+  },
   {
     "id": 11,
     "regne": "INSECTE",
@@ -141,8 +141,8 @@
       "BG": "INVISIBLE",
       "BD": "INSECTE"
     }
-  }
-    {
+  },
+  {
     "id": 14,
     "regne": "INSECTE",
     "points": 1,
@@ -174,8 +174,8 @@
       "BG": "ANIMAL",
       "BD": "INSECTE"
     }
-  }
-    {
+  },
+  {
     "id": 17,
     "regne": "INSECTE",
     "points": 1,
@@ -207,7 +207,7 @@
       "BG": "INSECTE",
       "BD": "INSECTE"
     }
-  }
+  },
   {
     "id": 20,
     "regne": "INSECTE",
@@ -218,7 +218,7 @@
       "BG": "VIDE",
       "BD": "INVISIBLE"
     }
-  }
+  },
   {
     "id": 21,
     "regne": "ANIMAL",
@@ -251,8 +251,8 @@
       "BG": "ANIMAL",
       "BD": "VIDE"
     }
-  }
-    {
+  },
+  {
     "id": 24,
     "regne": "ANIMAL",
     "points": 1,
@@ -284,8 +284,8 @@
       "BG": "ANIMAL",
       "BD": "ANIMAL"
     }
-  }
-    {
+  },
+  {
     "id": 27,
     "regne": "ANIMAL",
     "points": 1,
@@ -317,7 +317,7 @@
       "BG": "ANIMAL",
       "BD": "CHAMPIGNON"
     }
-  }
+  },
   {
     "id": 30,
     "regne": "ANIMAL",
@@ -328,7 +328,7 @@
       "BG": "INVISIBLE",
       "BD": "PARCHEMIN"
     }
-  }
+  },
   {
     "id": 31,
     "regne": "VEGETAL",
@@ -361,8 +361,8 @@
       "BG": "VIDE",
       "BD": "VIDE"
     }
-  }
-    {
+  },
+  {
     "id": 34,
     "regne": "VEGETAL",
     "points": 0,
@@ -394,8 +394,8 @@
       "BG": "VEGETAL",
       "BD": "ANIMAL"
     }
-  }
-    {
+  },
+  {
     "id": 37,
     "regne": "VEGETAL",
     "points": 0,
@@ -427,7 +427,7 @@
       "BG": "VEGETAL",
       "BD": "INVISIBLE"
     }
-  }
+  },
   {
     "id": 40,
     "regne": "VEGETAL",

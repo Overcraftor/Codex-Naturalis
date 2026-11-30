@@ -30,7 +30,7 @@
       "BD": "CHAMPIGNON",
       "centre": ["CHAMPIGNON"]
     }
-  }
+  },
   {
     "id": 83,
     "recto": {
@@ -46,7 +46,7 @@
       "BD": "VIDE",
       "centre": ["VEGETAL", "CHAMPIGNON"]
     }
-  }
+  },
   {
     "id": 84,
     "recto": {
@@ -62,7 +62,7 @@
       "BD": "VIDE",
       "centre": ["ANIMAL", "INSECTE"]
     }
-  }
+  },
   {
     "id": 85,
     "recto": {
@@ -78,7 +78,7 @@
       "BD": "INVISIBLE",
       "centre": ["VEGETAL", "ANIMAL", "CHAMPIGNON"]
     }
-  }
+  },
   {
     "id": 86,
     "recto": {
