@@ -3,6 +3,7 @@
 #include "cards/Carte.h"
 #include "cards/Face.h"
 #include "scoring/Objectif.h"
+#include "board/Manuscrit.h"
 #include <cstdlib>
 
 Tybor::Tybor() : Participant("Tybor") {
@@ -20,10 +21,15 @@ int Tybor::getNbCartesRegne(Resource regne) const {
 int Tybor::choisirIndexCarteVisible(const std::vector<const CartePiochable*>& visibles) const {
     if (visibles.empty()) return -1;
 
-    // Stratégie de Tybor : prendre en priorité une carte rapportant des points immédiats, sinon la première carte visible
-    for (int i = 0; i < static_cast<int>(visibles.size()); ++i) {
-        if (visibles[i] && visibles[i]->getRecto() && visibles[i]->getRecto()->getRegleDePoints() != nullptr) {
-            return i;
+    Manuscrit manuscritVide;
+    Placement placementVide{};
+
+    for (size_t i = 0; i < visibles.size(); ++i) {
+        if (visibles[i] != nullptr) {
+            int points = visibles[i]->getRecto().getPoints(manuscritVide, placementVide);
+            if (points > 0) {
+                return static_cast<int>(i);
+            }
         }
     }
     return 0;
@@ -56,6 +62,12 @@ void Tybor::jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) {
     }
 
     //Il gagne de points immédiats
+    Manuscrit manuscritVide;
+    Placement placementVide{};
+    int pointsCarte = cartePrise->getRecto().getPoints(manuscritVide, placementVide);
+    if (pointsCarte > 0) {
+        ajouterPoints(pointsCarte);
+    }
 }
 
 int Tybor::calculerScoreFinal() const {
