@@ -60,5 +60,13 @@ void Tybor::jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) {
 
 int Tybor::calculerScoreFinal() const {
     int total = score;
+
+    for (size_t i = 0; i < objectifs.size(); ++i) {
+        const Objectif* obj = objectifs[i];
+        if (obj != nullptr) {
+            total += obj->evaluerTybor(static_cast<int>(cartesCollectees.size()));
+        }
+    }
+
     return total;
 }
