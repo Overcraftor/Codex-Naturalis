@@ -14,7 +14,7 @@ Pioche::Pioche(std::vector<const CartePiochable*> cartesInitiales) : reserve(std
 }
 
 void Pioche::remplirMarche() {
-    while (visibles.size() < 3 && !reserve.empty()) {
+    while (visibles.size() < 2 && !reserve.empty()) {
         visibles.push_back(reserve.back());
         reserve.pop_back();
     }

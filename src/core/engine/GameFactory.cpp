@@ -9,6 +9,7 @@
 
 #include "scoring/RegleDePoints.h"
 using nlohmann::json;
+#include "scoring/Objectif.h"
 
 static Coin creerCoin(const PositionCoin pos, const std::string& value) {
     if (value == "INVISIBLE") return {pos, false};
@@ -201,6 +202,65 @@ std::vector<const CarteDepart*> GameFactory::genererCartesDepart()
 
 std::vector<const Objectif*> GameFactory::genererObjectifs()
 {
-    // TODO
-    return {};
+    std::vector<const Objectif*> objectifs;
+    objectifs.reserve(16);
+
+    std::ifstream file(CARTES_OBJECTIFS_FILE);
+    if (!file.is_open())
+        throw std::runtime_error("Impossible de trouver le fichier des objectifs");
+    json data = json::parse(file);
+
+    for (const auto& item : data)
+    {
+        const std::string type = item["type"];
+        const int points = item["points"];
+
+        if (type == "RESSOURCES")
+        {
+            objectifs.push_back(new ObjectifRessources(
+                points, stringToResource(item["ressource"]), item["quantite"].get<int>()));
+        }
+        else if (type == "OBJETS")
+        {
+            std::vector<Object> objets;
+            for (const auto& o : item["objets"])
+                objets.push_back(stringToObjet(o));
+            objectifs.push_back(new ObjectifObjets(points, objets));
+        }
+        else if (type == "MOTIF")
+        {
+            std::vector<std::pair<int, int>> positions;
+            std::vector<Resource> regnes;
+            for (const auto& c : item["cases"])
+            {
+                positions.emplace_back(c["dx"].get<int>(), c["dy"].get<int>());
+                regnes.push_back(stringToResource(c["regne"]));
+            }
+            objectifs.push_back(new ObjectifMotif(points, positions, regnes));
+        }
+        else
+        {
+            throw std::invalid_argument("Type d'objectif inconnu : " + type);
+        }
+    }
+
+    return objectifs;
+}
+
+void GameFactory::liberer(const std::vector<const CartePiochable*>& cartes)
+{
+    for (const CartePiochable* carte : cartes)
+        delete carte;
+}
+
+void GameFactory::liberer(const std::vector<const CarteDepart*>& cartes)
+{
+    for (const CarteDepart* carte : cartes)
+        delete carte;
+}
+
+void GameFactory::liberer(const std::vector<const Objectif*>& objectifs)
+{
+    for (const Objectif* objectif : objectifs)
+        delete objectif;
 }
