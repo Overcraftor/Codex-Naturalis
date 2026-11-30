@@ -27,4 +27,5 @@ public:
 
     static void liberer(const std::vector<const CartePiochable*>& cartes);
     static void liberer(const std::vector<const CarteDepart*>& cartes);
-    static void liberer(const std::vector<const Objectif*>& objectifs);};
+    static void liberer(const std::vector<const Objectif*>& objectifs);
+};
