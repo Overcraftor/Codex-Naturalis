@@ -21,10 +21,10 @@ void Pioche::remplirMarche() {
 }
 
 const CartePiochable* Pioche::piocher(const int index) {
-    if (index < 0 || index >= visibles.size())
+    if (index < 0 || static_cast<size_t>(index) >= visibles.size())
         throw std::out_of_range("Index de carte visible invalide.");
 
-
+        
     const CartePiochable* carteChoisie = visibles[index];
     visibles.erase(visibles.begin() + index);
     

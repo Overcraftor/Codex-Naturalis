@@ -2,7 +2,6 @@
 
 #include <string> 
 
-#include "Face.h"
 
 class Participant {
     std::string nom;

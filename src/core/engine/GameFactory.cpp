@@ -202,4 +202,5 @@ std::vector<const CarteDepart*> GameFactory::genererCartesDepart()
 std::vector<const Objectif*> GameFactory::genererObjectifs()
 {
     // TODO
+    return {};
 }
