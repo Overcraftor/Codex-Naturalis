@@ -12,7 +12,8 @@ target_sources(CoreLib
             scoring/Objectif.h
             board/Manuscrit.h
             engine/Pioche.h
-            engine/GameFactory.h)
+            engine/GameFactory.h
+            players/Participant.h)
 
 
 include(FetchContent)

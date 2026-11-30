@@ -67,10 +67,10 @@ std::vector<const CartePiochable*> GameFactory::genererCartesRessources()
 
         // recto
         const std::array<Coin, 4> coinsRecto = {
-            creerCoin(PositionCoin::BD, item["recto"]["BD"]),
-            creerCoin(PositionCoin::BG, item["recto"]["BG"]),
+            creerCoin(PositionCoin::HG, item["recto"]["HG"]),
             creerCoin(PositionCoin::HD, item["recto"]["HD"]),
-            creerCoin(PositionCoin::HG, item["recto"]["HG"])
+            creerCoin(PositionCoin::BG, item["recto"]["BG"]),
+            creerCoin(PositionCoin::BD, item["recto"]["BD"])
         };
 
         RegleDePoints* regle = nullptr;
@@ -110,10 +110,10 @@ std::vector<const CartePiochable*> GameFactory::genererCartesDorures()
 
         // recto
         const std::array<Coin, 4> coinsRecto = {
-            creerCoin(PositionCoin::BD, item["recto"]["BD"]),
-            creerCoin(PositionCoin::BG, item["recto"]["BG"]),
+            creerCoin(PositionCoin::HG, item["recto"]["HG"]),
             creerCoin(PositionCoin::HD, item["recto"]["HD"]),
-            creerCoin(PositionCoin::HG, item["recto"]["HG"])
+            creerCoin(PositionCoin::BG, item["recto"]["BG"]),
+            creerCoin(PositionCoin::BD, item["recto"]["BD"])
         };
 
         // cost
@@ -152,7 +152,7 @@ std::vector<const CartePiochable*> GameFactory::genererCartesDorures()
         Face* recto = new Face(coinsRecto, {}, coutRecto, regle);
         Face* verso = new Face(coinsVerso, {regne}, {});
 
-        cartes.push_back(new CarteRessource(recto, verso, regne));
+        cartes.push_back(new CarteDorure(recto, verso, regne));    
     }
 
     return cartes;

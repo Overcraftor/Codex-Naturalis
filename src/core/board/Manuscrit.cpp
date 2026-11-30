@@ -76,10 +76,8 @@ void Manuscrit::poser(const Carte& c, const bool recto, int x, int y) {
     const Face& nouvelleFace = recto ? c.getRecto() : c.getVerso();
 
     // ajout ressources au centre
-    if (recto) {
-        for (Resource r : nouvelleFace.getCentre()) {
-            inventaireRessources[r]++;
-        }
+    for (Resource r : nouvelleFace.getCentre()) {
+        inventaireRessources[r]++;
     }
 
     // ajout coins visibles de la nouvelle carte
