@@ -3,82 +3,92 @@
 #include "cards/Carte.h"
 #include "cards/Face.h"
 #include "scoring/Objectif.h"
-#include "board/Manuscrit.h"
-#include <cstdlib>
 
-Tybor::Tybor() : Participant("Tybor") {
+Tybor::Tybor(const bool modeDifficile) : Participant("Tybor") {
     compteurRegnes[Resource::CHAMPIGNON] = 0;
     compteurRegnes[Resource::VEGETAL] = 0;
     compteurRegnes[Resource::ANIMAL] = 0;
     compteurRegnes[Resource::INSECTE] = 0;
+
+    if (modeDifficile) {
+        ajouterPoints(4);
+    }
 }
 
-int Tybor::getNbCartesRegne(Resource regne) const {
+int Tybor::getNbCartesRegne(const Resource regne) const {
     auto it = compteurRegnes.find(regne);
     return (it != compteurRegnes.end()) ? it->second : 0;
 }
 
-int Tybor::choisirIndexCarteVisible(const std::vector<const CartePiochable*>& visibles) const {
-    if (visibles.empty()) return -1;
+bool Tybor::possedeRessourcesPour(const Face& recto) const {
+    std::map<Resource, int> coutRequis;
+    for (Resource r : recto.getCout()) {
+        coutRequis[r]++;
+    }
 
-    Manuscrit manuscritVide;
-    Placement placementVide{};
-
-    for (size_t i = 0; i < visibles.size(); ++i) {
-        if (visibles[i] != nullptr) {
-            int points = visibles[i]->getRecto().getPoints(manuscritVide, placementVide);
-            if (points > 0) {
-                return static_cast<int>(i);
-            }
+    for (const auto& [regne, qte] : coutRequis) {
+        if (getNbCartesRegne(regne) < qte) {
+            return false;
         }
     }
-    return 0;
+    return true;
+}
+
+bool Tybor::correspondAUnObjectifCommun(const CartePiochable& carte) const {
+    for (const Objectif* obj : objectifs) {
+        if (obj != nullptr && obj->correspondATybor(carte)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void Tybor::resoudreColonne(size_t indexColonne, Pioche& piocheRessource, Pioche& piocheDorure) {
+    const auto& visiblesDor = piocheDorure.getVisibles();
+    const auto& visiblesRes = piocheRessource.getVisibles();
+
+    const CartePiochable* carteDor = (indexColonne < visiblesDor.size()) ? visiblesDor[indexColonne] : nullptr;
+    const CartePiochable* carteRes = (indexColonne < visiblesRes.size()) ? visiblesRes[indexColonne] : nullptr;
+
+    if (carteDor != nullptr) {
+        const int ptsDor = carteDor->getRecto().getPointsTybor();
+
+        // 1 - Tybor possède les ressources demandées par la carte Dorure -> il marque ses points
+        if (possedeRessourcesPour(carteDor->getRecto())) {
+            piocheDorure.piocher(static_cast<int>(indexColonne));
+            if (ptsDor > 0) {
+                ajouterPoints(static_cast<unsigned int>(ptsDor));
+            }
+            return;
+        }
+
+        // 2 - La carte Dorure rapporte 5 points ou correspond à un objectif commun -> il la prend face verso
+        if (ptsDor == 5 || correspondAUnObjectifCommun(*carteDor)) {
+            const CartePiochable* prise = piocheDorure.piocher(static_cast<int>(indexColonne));
+            cartesCollectees.push_back(prise);
+            if (prise->getRegne() != Resource::AUCUNE) {
+                compteurRegnes[prise->getRegne()]++;
+            }
+            return;
+        }
+    }
+
+    // 3 - Sinon, il prend la carte Ressource de la colonne face verso
+    if (carteRes != nullptr) {
+        const CartePiochable* prise = piocheRessource.piocher(static_cast<int>(indexColonne));
+        cartesCollectees.push_back(prise);
+        if (prise->getRegne() != Resource::AUCUNE) {
+            compteurRegnes[prise->getRegne()]++;
+        }
+    }
 }
 
 void Tybor::jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) {
-    // Tybor choisit dans quelle pioche piocher (priorité aux Dorures, sinon Ressources)
-    Pioche* piocheCible = nullptr;
-    if (!piocheDorure.estVide()) {
-        piocheCible = &piocheDorure;
-    } else if (!piocheRessource.estVide()) {
-        piocheCible = &piocheRessource;
-    }
-
-    if (!piocheCible) return; // Les deux pioches sont vides
-
-    //Il sélectionne une carte visible et la retire
-    const auto& visibles = piocheCible->getVisibles();
-    int indexChoisi = choisirIndexCarteVisible(visibles);
-    if (indexChoisi < 0) return;
-
-    const CartePiochable* cartePrise = piocheCible->piocher(indexChoisi);
-    if (!cartePrise) return;
-
-    //Il conserve la carte dans sa collection et incrémente son compteur de règne
-    cartesCollectees.push_back(cartePrise);
-    Resource regne = cartePrise->getRegne();
-    if (regne != Resource::AUCUNE) {
-        compteurRegnes[regne]++;
-    }
-
-    //Il gagne de points immédiats
-    Manuscrit manuscritVide;
-    Placement placementVide{};
-    int pointsCarte = cartePrise->getRecto().getPoints(manuscritVide, placementVide);
-    if (pointsCarte > 0) {
-        ajouterPoints(pointsCarte);
-    }
+    resoudreColonne(0, piocheRessource, piocheDorure);
+    resoudreColonne(1, piocheRessource, piocheDorure);
 }
 
 int Tybor::calculerScoreFinal() const {
-    int total = score;
 
-    for (size_t i = 0; i < objectifs.size(); ++i) {
-        const Objectif* obj = objectifs[i];
-        if (obj != nullptr) {
-            total += obj->evaluerTybor(static_cast<int>(cartesCollectees.size()));
-        }
-    }
-
-    return total;
+    return static_cast<int>(score);
 }

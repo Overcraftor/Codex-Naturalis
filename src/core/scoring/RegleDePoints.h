@@ -12,6 +12,9 @@ public:
     explicit RegleDePoints(const int val) : valeur(val) {}
     virtual ~RegleDePoints() = default;
 
+    RegleDePoints(const RegleDePoints&) = delete;
+    RegleDePoints& operator=(const RegleDePoints&) = delete;
+
     virtual int calculer(const Manuscrit& m, const Placement& p) const = 0; // doit être rédéfinie
 
     int getValeur() const { return valeur; }

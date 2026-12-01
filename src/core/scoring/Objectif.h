@@ -1,10 +1,12 @@
 #pragma once
 
+#include <map>
 #include <utility>
 #include <vector>
 #include "Types.h"
 
 class Manuscrit;
+class CartePiochable;
 
 class Objectif {
 protected:
@@ -16,6 +18,7 @@ public:
 
     // nombre de points gagnes a la fin de la partie
     virtual int evaluer(const Manuscrit& m) const = 0;
+    virtual bool correspondATybor(const CartePiochable& carte) const = 0;
 
     int getPoints() const { return points; }
 };
@@ -30,6 +33,7 @@ public:
         : Objectif(pts), ressource(r), quantite(qte) {}
 
     int evaluer(const Manuscrit& m) const override;
+    bool correspondATybor(const CartePiochable& carte) const override;
 };
 
 class ObjectifObjets : public Objectif {
@@ -40,6 +44,7 @@ public:
         : Objectif(pts), objets(std::move(objs)) {}
 
     int evaluer(const Manuscrit& m) const override;
+    bool correspondATybor(const CartePiochable& carte) const override;
 };
 
 
@@ -51,4 +56,5 @@ public:
     ObjectifMotif(int pts, std::vector<std::pair<int, int>> positionsRelatives, std::vector<Resource> regne);
 
     int evaluer(const Manuscrit& m) const override;
+    bool correspondATybor(const CartePiochable& carte) const override;
 };

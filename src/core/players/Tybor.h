@@ -8,6 +8,7 @@
 class CartePiochable;
 class Pioche;
 class Objectif;
+class Face;
 
 class Tybor : public Participant {
 private:
@@ -15,19 +16,18 @@ private:
     std::vector<const CartePiochable*> cartesCollectees;
     std::map<Resource, int> compteurRegnes;
 
-    int choisirIndexCarteVisible(const std::vector<const CartePiochable*>& visibles) const;
+    bool possedeRessourcesPour(const Face& recto) const;
+    bool correspondAUnObjectifCommun(const CartePiochable& carte) const;
+    void resoudreColonne(size_t indexColonne, Pioche& piocheRessource, Pioche& piocheDorure);
 
 public:
-    Tybor();
-    ~Tybor() = default;
+    explicit Tybor(bool modeDifficile = false);
+    ~Tybor() override = default;
 
     // Getters 
     const std::vector<const CartePiochable*>& getCartesCollectees() const { return cartesCollectees; }
     int getNbCartesRegne(Resource regne) const;
 
-    // Tour de jeu de Tybor : retire 1 carte et marque ses points 
-    void jouerTour(Pioche& piocheRessource, Pioche& piocheDorure);
-
-    // Évalue les 2 objectifs de Tybor en fin de partie
-    int calculerScoreFinal() const;
+    void jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) override;
+    int calculerScoreFinal() const override;
 };

@@ -24,18 +24,22 @@ const CartePiochable* Pioche::piocher(const int index) {
     if (index < 0 || static_cast<size_t>(index) >= visibles.size())
         throw std::out_of_range("Index de carte visible invalide.");
 
-        
     const CartePiochable* carteChoisie = visibles[index];
-    visibles.erase(visibles.begin() + index);
-    
-    remplirMarche();
+
+    if (!reserve.empty()) {
+        visibles[index] = reserve.back();
+        reserve.pop_back();
+    } else {
+        visibles.erase(visibles.begin() + index);
+    }
+
     return carteChoisie;
 }
 
 const CartePiochable* Pioche::piocherSommet()
 {
     if (reserve.empty())
-        throw std::out_of_range("La reserve est vide !");
+        return nullptr;
     const CartePiochable* carte = reserve.back();
     reserve.pop_back();
     return carte;
@@ -43,6 +47,14 @@ const CartePiochable* Pioche::piocherSommet()
 
 bool Pioche::estVide() const {
     return reserve.empty() && visibles.empty();
+}
+
+const CartePiochable* Pioche::getSommet() const
+{
+    if (reserve.empty())
+        return nullptr;
+
+    return reserve.back();
 }
 
 int Pioche::getNbReserve() const {

@@ -13,6 +13,11 @@ int ObjectifRessources::evaluer(const Manuscrit& m) const {
     return nbLots * points;
 }
 
+bool ObjectifRessources::correspondATybor(const CartePiochable& carte) const
+{
+    return carte.getRegne() == ressource;
+}
+
 int ObjectifObjets::evaluer(const Manuscrit& m) const {
 
     if (objets.empty())
@@ -33,8 +38,22 @@ int ObjectifObjets::evaluer(const Manuscrit& m) const {
     return nbLot * points;
 }
 
+bool ObjectifObjets::correspondATybor(const CartePiochable& carte) const
+{
+    for (const Coin& coin : carte.getRecto().getCoins()) {
+        if (coin.isVisible() && coin.getObjet().has_value()) {
+            for (Object objRequis : objets) {
+                if (coin.getObjet().value() == objRequis) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
 ObjectifMotif::ObjectifMotif(const int pts, std::vector<std::pair<int, int>> positionsRelatives,
-    std::vector<Resource> regne): Objectif(pts), offsets(std::move(positionsRelatives)), regnesCibles(std::move(regne))
+                             std::vector<Resource> regne): Objectif(pts), offsets(std::move(positionsRelatives)), regnesCibles(std::move(regne))
 {}
 
 int ObjectifMotif::evaluer(const Manuscrit& m) const {
@@ -80,4 +99,24 @@ int ObjectifMotif::evaluer(const Manuscrit& m) const {
     }
 
     return pointsGagnes;
+}
+
+bool ObjectifMotif::correspondATybor(const CartePiochable& carte) const
+{
+    if (regnesCibles.empty()) return false;
+
+    // Recherche la couleur dominante du motif (celle présente au moins 2 fois)
+    std::map<Resource, int> compte;
+    Resource regneDominant = regnesCibles[0];
+    int maxOcc = 0;
+
+    for (Resource r : regnesCibles) {
+        int nb = ++compte[r];
+        if (nb > maxOcc) {
+            maxOcc = nb;
+            regneDominant = r;
+        }
+    }
+
+    return carte.getRegne() == regneDominant;
 }

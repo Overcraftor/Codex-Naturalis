@@ -32,5 +32,7 @@ public:
     const Coin& getCoin(PositionCoin pos) const;
     const std::vector<Resource>& getCentre() const;
     const std::vector<Resource>& getCout() const;
+
     int getPoints(const Manuscrit& m, const Placement& p) const;
+    int getPointsTybor() const;
 };

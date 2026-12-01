@@ -32,3 +32,8 @@ int Face::getPoints(const Manuscrit& m, const Placement& p) const
         return 0;
     return rule->calculer(m, p);
 }
+
+int Face::getPointsTybor() const
+{
+    return (rule != nullptr) ? rule->getValeur() : 0;
+}

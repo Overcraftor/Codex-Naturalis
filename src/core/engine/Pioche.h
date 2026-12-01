@@ -23,6 +23,7 @@ public:
     const CartePiochable* piocherSommet();
 
     bool estVide() const;
+    const CartePiochable* getSommet() const;
     int getNbReserve() const;
     const std::vector<const CartePiochable*>& getVisibles() const;
 };
