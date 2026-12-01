@@ -20,6 +20,7 @@ public:
     virtual ~Pioche() = default;
 
     const CartePiochable* piocher(int index);
+    const CartePiochable* piocherSommet();
 
     bool estVide() const;
     int getNbReserve() const;

@@ -10,8 +10,8 @@ class Participant {
     std::string nom;
 
 protected:
-    explicit Participant(const std::string& nom) : nom(nom), score(0) {}
-    int score;
+    explicit Participant(const std::string& nom);
+    uint score;
     std::vector<const Objectif*> objectifs;
 
 public:
@@ -19,12 +19,12 @@ public:
 
     // getters
     const std::string& getNom() const { return nom; }
-    int getScore() const { return score; }
+    uint getScore() const { return score; }
     const std::vector<const Objectif*>& getObjectifs() const { return objectifs; }
 
     // setters
-    void ajouterPoints(int points) { score += points; }
-    void ajouterObjectif(const Objectif* obj) { objectifs.push_back(obj); }
+    void ajouterPoints(uint points);
+    void ajouterObjectif(const Objectif* obj);
 
     virtual void jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) = 0;
 

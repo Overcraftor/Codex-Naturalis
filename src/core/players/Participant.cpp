@@ -7,10 +7,7 @@ Participant::Participant(const std::string& nom) : nom(nom), score(0) {
     }
 }
 
-void Participant::ajouterPoints(int points) {
-    if (points < 0) {
-        throw std::invalid_argument("Impossible d'ajouter un nombre négatif de points.");
-    }
+void Participant::ajouterPoints(const uint points) {
     score += points;
 }
 

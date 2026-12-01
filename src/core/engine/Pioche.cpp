@@ -32,6 +32,15 @@ const CartePiochable* Pioche::piocher(const int index) {
     return carteChoisie;
 }
 
+const CartePiochable* Pioche::piocherSommet()
+{
+    if (reserve.empty())
+        throw std::out_of_range("La reserve est vide !");
+    const CartePiochable* carte = reserve.back();
+    reserve.pop_back();
+    return carte;
+}
+
 bool Pioche::estVide() const {
     return reserve.empty() && visibles.empty();
 }
