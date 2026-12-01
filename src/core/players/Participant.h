@@ -8,11 +8,11 @@ class Pioche;
 
 class Participant {
     std::string nom;
-    int score;
-    std::vector<const Objectif*> objectifs;
 
 protected:
     explicit Participant(const std::string& nom) : nom(nom), score(0) {}
+    int score;
+    std::vector<const Objectif*> objectifs;
 
 public:
     virtual ~Participant() = default;
