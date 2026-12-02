@@ -34,6 +34,8 @@ public:
 
     int evaluer(const Manuscrit& m) const override;
     bool correspondATybor(const CartePiochable& carte) const override;
+    Resource getRessource() const { return ressource; }
+    int getQuantite() const { return quantite; }
 };
 
 class ObjectifObjets : public Objectif {
@@ -45,6 +47,7 @@ public:
 
     int evaluer(const Manuscrit& m) const override;
     bool correspondATybor(const CartePiochable& carte) const override;
+        const std::vector<Object>& getObjets() const { return objets; }
 };
 
 
@@ -57,4 +60,6 @@ public:
 
     int evaluer(const Manuscrit& m) const override;
     bool correspondATybor(const CartePiochable& carte) const override;
+        const std::vector<std::pair<int, int>>& getPositions() const { return offsets; }
+    const std::vector<Resource>& getRegnes() const { return regnesCibles; }
 };

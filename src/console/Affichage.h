@@ -6,6 +6,7 @@
 class Carte;
 class CartePiochable;
 class Manuscrit;
+class Objectif;
 class Pioche;
 
 namespace Affichage {
@@ -19,6 +20,8 @@ void afficherPioches(std::ostream& out, const Pioche& ressources, const Pioche& 
 void afficherManuscrit(std::ostream& out, const Manuscrit& manuscrit);
 
 void afficherInventaire(std::ostream& out, const Manuscrit& manuscrit);
+
+void afficherObjectif(std::ostream& out, const Objectif& objectif);
 
 void afficherLegende(std::ostream& out);
 

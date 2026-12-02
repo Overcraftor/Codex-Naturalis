@@ -12,6 +12,7 @@
 #include "cards/Coin.h"
 #include "cards/Face.h"
 #include "engine/Pioche.h"
+#include "scoring/Objectif.h"
 
 namespace {
 
@@ -243,6 +244,45 @@ void afficherInventaire(std::ostream& out, const Manuscrit& manuscrit) {
         << "PLU " << manuscrit.compter(Object::PLUME) << " | "
         << "ENC " << manuscrit.compter(Object::ENCRIER) << " | "
         << "PAR " << manuscrit.compter(Object::PARCHEMIN) << '\n';
+}
+
+void afficherObjectif(std::ostream& out, const Objectif& objectif) {
+    const std::string points = std::to_string(objectif.getPoints()) + " pts";
+
+    if (const auto* ressources = dynamic_cast<const ObjectifRessources*>(&objectif)) {
+        out << points << " par lot de " << ressources->getQuantite() << " " << nomRessource(ressources->getRessource())
+            << " visibles\n";
+    } else if (const auto* objets = dynamic_cast<const ObjectifObjets*>(&objectif)) {
+        const bool paire = objets->getObjets().size() == 2;
+        out << points << (paire ? " par paire d'objets :" : " par lot d'objets differents :");
+        for (const Object o : objets->getObjets())
+            out << " " << nomObjet(o);
+        out << '\n';
+    } else if (const auto* motif = dynamic_cast<const ObjectifMotif*>(&objectif)) {
+        out << points << " par motif (x vers la droite, y vers le haut) :\n";
+        const auto& positions = motif->getPositions();
+        const auto& regnes = motif->getRegnes();
+        int minX = positions.front().first;
+        int maxY = positions.front().second;
+        int minY = maxY;
+        for (const auto& [x, y] : positions) {
+            minX = std::min(minX, x);
+            maxY = std::max(maxY, y);
+            minY = std::min(minY, y);
+        }
+        for (int y = maxY; y >= minY; --y) {
+            std::string ligne;
+            bool vide = true;
+            for (size_t i = 0; i < positions.size(); ++i) {
+                if (positions[i].second != y) continue;
+                const size_t colonne = static_cast<size_t>(positions[i].first - minX) * 4;
+                if (ligne.size() < colonne + 3) ligne.resize(colonne + 3, ' ');
+                ligne.replace(colonne, 3, nomRessource(regnes[i]));
+                vide = false;
+            }
+            if (!vide) out << "      " << ligne << '\n';
+        }
+    }
 }
 
 void afficherLegende(std::ostream& out) {
