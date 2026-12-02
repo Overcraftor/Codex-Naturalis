@@ -11,7 +11,7 @@ class Participant {
 
 protected:
     explicit Participant(const std::string& nom);
-    uint score;
+    unsigned int score;
     std::vector<const Objectif*> objectifs;
 
 public:
@@ -19,11 +19,11 @@ public:
 
     // getters
     const std::string& getNom() const { return nom; }
-    uint getScore() const { return score; }
+    unsigned int getScore() const { return score; }
     const std::vector<const Objectif*>& getObjectifs() const { return objectifs; }
 
     // setters
-    void ajouterPoints(uint points);
+    void ajouterPoints(unsigned int points);
     void ajouterObjectif(const Objectif* obj);
 
     virtual void jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) = 0;

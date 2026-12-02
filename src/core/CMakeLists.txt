@@ -1,6 +1,17 @@
 add_library(CoreLib STATIC)
 target_sources(CoreLib
-        PRIVATE cards/Face.cpp cards/Coin.cpp cards/Carte.cpp scoring/RegleDePoints.cpp scoring/Objectif.cpp scoring/ScoreFinal.cpp board/Manuscrit.cpp engine/Pioche.cpp engine/GameFactory.cpp
+        PRIVATE cards/Face.cpp 
+                cards/Coin.cpp 
+                cards/Carte.cpp 
+                scoring/RegleDePoints.cpp 
+                scoring/Objectif.cpp 
+                scoring/ScoreFinal.cpp 
+                board/Manuscrit.cpp 
+                engine/Pioche.cpp 
+                engine/GameFactory.cpp 
+                players/Participant.cpp 
+                players/Joueur.cpp 
+                players/Tybor.cpp
         INTERFACE
         FILE_SET HEADERS
         FILES

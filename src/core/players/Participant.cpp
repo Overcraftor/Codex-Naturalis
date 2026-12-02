@@ -7,7 +7,7 @@ Participant::Participant(const std::string& nom) : nom(nom), score(0) {
     }
 }
 
-void Participant::ajouterPoints(const uint points) {
+void Participant::ajouterPoints(const unsigned int points) {
     score += points;
 }
 
