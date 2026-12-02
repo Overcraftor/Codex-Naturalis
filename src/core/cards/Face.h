@@ -34,5 +34,5 @@ public:
     const std::vector<Resource>& getCout() const;
 
     int getPoints(const Manuscrit& m, const Placement& p) const;
-    int getPointsTybor() const;
+    int getValeurPoints() const;
 };

@@ -36,7 +36,7 @@ bool Tybor::possedeRessourcesPour(const Face& recto) const {
 
 bool Tybor::correspondAUnObjectifCommun(const CartePiochable& carte) const {
     for (const Objectif* obj : objectifs) {
-        if (obj != nullptr && obj->correspondATybor(carte)) {
+        if (obj != nullptr && obj->favorise(carte)) {
             return true;
         }
     }
@@ -51,7 +51,7 @@ void Tybor::resoudreColonne(size_t indexColonne, Pioche& piocheRessource, Pioche
     const CartePiochable* carteRes = (indexColonne < visiblesRes.size()) ? visiblesRes[indexColonne] : nullptr;
 
     if (carteDor != nullptr) {
-        const int ptsDor = carteDor->getRecto().getPointsTybor();
+        const int ptsDor = carteDor->getRecto().getValeurPoints();
 
         // 1 - Tybor possède les ressources demandées par la carte Dorure -> il marque ses points
         if (possedeRessourcesPour(carteDor->getRecto())) {

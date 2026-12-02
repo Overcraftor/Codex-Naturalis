@@ -13,7 +13,7 @@ int ObjectifRessources::evaluer(const Manuscrit& m) const {
     return nbLots * points;
 }
 
-bool ObjectifRessources::correspondATybor(const CartePiochable& carte) const
+bool ObjectifRessources::favorise(const CartePiochable& carte) const
 {
     return carte.getRegne() == ressource;
 }
@@ -38,7 +38,7 @@ int ObjectifObjets::evaluer(const Manuscrit& m) const {
     return nbLot * points;
 }
 
-bool ObjectifObjets::correspondATybor(const CartePiochable& carte) const
+bool ObjectifObjets::favorise(const CartePiochable& carte) const
 {
     for (const Coin& coin : carte.getRecto().getCoins()) {
         if (coin.isVisible() && coin.getObjet().has_value()) {
@@ -52,8 +52,8 @@ bool ObjectifObjets::correspondATybor(const CartePiochable& carte) const
     return false;
 }
 
-ObjectifMotif::ObjectifMotif(const int pts, std::vector<std::pair<int, int>> positionsRelatives,
-                             std::vector<Resource> regne): Objectif(pts), offsets(std::move(positionsRelatives)), regnesCibles(std::move(regne))
+ObjectifMotif::ObjectifMotif(const int id, const int pts, std::vector<std::pair<int, int>> positionsRelatives,
+                             std::vector<Resource> regne): Objectif(id, pts), offsets(std::move(positionsRelatives)), regnesCibles(std::move(regne))
 {}
 
 int ObjectifMotif::evaluer(const Manuscrit& m) const {
@@ -101,7 +101,7 @@ int ObjectifMotif::evaluer(const Manuscrit& m) const {
     return pointsGagnes;
 }
 
-bool ObjectifMotif::correspondATybor(const CartePiochable& carte) const
+bool ObjectifMotif::favorise(const CartePiochable& carte) const
 {
     if (regnesCibles.empty()) return false;
 

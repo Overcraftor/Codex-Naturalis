@@ -64,6 +64,7 @@ std::vector<const CartePiochable*> GameFactory::genererCartesRessources()
 
     for (const auto& item : data)
     {
+        const int id = item["id"];
         const Resource regne = stringToResource(item["regne"]);
 
         // recto
@@ -81,7 +82,7 @@ std::vector<const CartePiochable*> GameFactory::genererCartesRessources()
         Face* recto = new Face(coinsRecto, {}, {}, regle);
         Face* verso = new Face(coinsVerso, {regne}, {});
 
-        cartes.push_back(new CarteRessource(recto, verso, regne));
+        cartes.push_back(new CarteRessource(id, recto, verso, regne));
     }
 
     return cartes;
@@ -107,6 +108,7 @@ std::vector<const CartePiochable*> GameFactory::genererCartesDorures()
 
     for (const auto& item : data)
     {
+        const int id = item["id"];
         const Resource regne = stringToResource(item["regne"]);
 
         // recto
@@ -153,7 +155,7 @@ std::vector<const CartePiochable*> GameFactory::genererCartesDorures()
         Face* recto = new Face(coinsRecto, {}, coutRecto, regle);
         Face* verso = new Face(coinsVerso, {regne}, {});
 
-        cartes.push_back(new CarteDorure(recto, verso, regne));    
+        cartes.push_back(new CarteDorure(id, recto, verso, regne));    
     }
 
     return cartes;
@@ -170,6 +172,8 @@ std::vector<const CarteDepart*> GameFactory::genererCartesDepart()
     json data = json::parse(file);
 
     for (const auto& item : data) {
+        const int id = item["id"];
+
         std::array<Coin, 4> coinsRecto = {
             creerCoin(PositionCoin::HG, item["recto"]["HG"]),
             creerCoin(PositionCoin::HD, item["recto"]["HD"]),
@@ -194,7 +198,7 @@ std::vector<const CarteDepart*> GameFactory::genererCartesDepart()
 
         Face* verso = new Face(coinsVerso, centreVerso, {}, nullptr);
 
-        cartes.push_back(new CarteDepart(recto, verso));
+        cartes.push_back(new CarteDepart(id, recto, verso));
     }
 
     return cartes;
@@ -212,20 +216,21 @@ std::vector<const Objectif*> GameFactory::genererObjectifs()
 
     for (const auto& item : data)
     {
+        const int id = item["id"];
         const std::string type = item["type"];
         const int points = item["points"];
 
         if (type == "RESSOURCES")
         {
             objectifs.push_back(new ObjectifRessources(
-                points, stringToResource(item["ressource"]), item["quantite"].get<int>()));
+                id, points, stringToResource(item["ressource"]), item["quantite"].get<int>()));
         }
         else if (type == "OBJETS")
         {
             std::vector<Object> objets;
             for (const auto& o : item["objets"])
                 objets.push_back(stringToObjet(o));
-            objectifs.push_back(new ObjectifObjets(points, objets));
+            objectifs.push_back(new ObjectifObjets(id, points, objets));
         }
         else if (type == "MOTIF")
         {
@@ -236,7 +241,7 @@ std::vector<const Objectif*> GameFactory::genererObjectifs()
                 positions.emplace_back(c["dx"].get<int>(), c["dy"].get<int>());
                 regnes.push_back(stringToResource(c["regne"]));
             }
-            objectifs.push_back(new ObjectifMotif(points, positions, regnes));
+            objectifs.push_back(new ObjectifMotif(id, points, positions, regnes));
         }
         else
         {

@@ -2,22 +2,22 @@
 
 #include <utility>
 
-Carte::Carte(Face* recto, Face* verso)
-    : recto(recto), verso(verso)
+Carte::Carte(int id, Face* recto, Face* verso)
+    : id(id), recto(recto), verso(verso)
 {
 }
 
-Face& Carte::getRecto() const {
+const Face& Carte::getRecto() const {
     return *recto;
 }
 
-Face& Carte::getVerso() const
+const Face& Carte::getVerso() const
 {
     return *verso;
 }
 
-CartePiochable::CartePiochable(Face* recto, Face* verso, const Resource r)
-    : Carte(recto, verso), regne(r)
+CartePiochable::CartePiochable(int id, Face* recto, Face* verso, const Resource r)
+    : Carte(id, recto, verso), regne(r)
 {
 }
 
@@ -25,16 +25,16 @@ Resource CartePiochable::getRegne() const {
     return regne;
 }
 
-CarteRessource::CarteRessource(Face* recto, Face* verso, const Resource r)
-    : CartePiochable(recto, verso, r)
+CarteRessource::CarteRessource(int id, Face* recto, Face* verso, const Resource r)
+    : CartePiochable(id, recto, verso, r)
 {
 }
 
-CarteDorure::CarteDorure(Face* recto, Face* verso, const Resource r)
-    : CartePiochable(recto, verso, r)
+CarteDorure::CarteDorure(int id, Face* recto, Face* verso, const Resource r)
+    : CartePiochable(id, recto, verso, r)
 {
 }
-CarteDepart::CarteDepart(Face* recto, Face* verso)
-    : Carte(recto, verso)
+CarteDepart::CarteDepart(int id, Face* recto, Face* verso)
+    : Carte(id, recto, verso)
 {
 }

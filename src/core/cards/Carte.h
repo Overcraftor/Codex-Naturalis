@@ -3,11 +3,12 @@
 #include "Face.h"
 
 class Carte {
+    int id;
     Face* recto;
     Face* verso;
 
 protected:
-    Carte(Face* recto, Face* verso);
+    Carte(int id, Face* recto, Face* verso);
 
 public:
     virtual ~Carte()
@@ -20,8 +21,9 @@ public:
     Carte& operator=(const Carte&) = delete;
 
     // getters
-    Face& getRecto() const;
-    Face& getVerso() const;
+    int getId() const { return id; }
+    const Face& getRecto() const;
+    const Face& getVerso() const;
 };
 
 
@@ -29,10 +31,10 @@ class CartePiochable : public Carte {
     Resource regne;
 
 protected:
-    CartePiochable(Face* recto, Face* verso, Resource r);
+    CartePiochable(int id, Face* recto, Face* verso, Resource r);
 
 public:
-    ~CartePiochable() override = default;
+    ~CartePiochable() = default;
 
     // getters
     Resource getRegne() const;
@@ -41,19 +43,19 @@ public:
 
 class CarteRessource : public CartePiochable {
 public:
-    CarteRessource(Face* recto, Face* verso, Resource r);
-    ~CarteRessource() override = default;
+    CarteRessource(int id, Face* recto, Face* verso, Resource r);
+    ~CarteRessource() = default;
 };
 
 
 class CarteDorure : public CartePiochable {
 public:
-    CarteDorure(Face* recto, Face* verso, Resource r);
-    ~CarteDorure() override = default;
+    CarteDorure(int id, Face* recto, Face* verso, Resource r);
+    ~CarteDorure() = default;
 };
 
 class CarteDepart : public Carte {
 public:
-    CarteDepart(Face* recto, Face* verso);
-    ~CarteDepart() override = default;
+    CarteDepart(int id, Face* recto, Face* verso);
+    ~CarteDepart() = default;
 };
