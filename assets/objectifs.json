@@ -1,45 +1,45 @@
 [
-  { "type": "MOTIF", "points": 2, "cases": [
+  { "id": 1, "type": "MOTIF", "points": 2, "cases": [
       { "dx": 0, "dy": 0, "regne": "CHAMPIGNON" },
       { "dx": 1, "dy": -1, "regne": "CHAMPIGNON" },
       { "dx": 2, "dy": -2, "regne": "CHAMPIGNON" } ] },
-  { "type": "MOTIF", "points": 2, "cases": [
+  { "id": 2, "type": "MOTIF", "points": 2, "cases": [
       { "dx": 0, "dy": 0, "regne": "VEGETAL" },
       { "dx": 1, "dy": 1, "regne": "VEGETAL" },
       { "dx": 2, "dy": 2, "regne": "VEGETAL" } ] },
-  { "type": "MOTIF", "points": 2, "cases": [
+  { "id": 3, "type": "MOTIF", "points": 2, "cases": [
       { "dx": 0, "dy": 0, "regne": "ANIMAL" },
       { "dx": 1, "dy": -1, "regne": "ANIMAL" },
       { "dx": 2, "dy": -2, "regne": "ANIMAL" } ] },
-  { "type": "MOTIF", "points": 2, "cases": [
+  { "id": 4, "type": "MOTIF", "points": 2, "cases": [
       { "dx": 0, "dy": 0, "regne": "INSECTE" },
       { "dx": 1, "dy": -1, "regne": "INSECTE" },
       { "dx": 2, "dy": -2, "regne": "INSECTE" } ] },
 
-  { "type": "MOTIF", "points": 3, "cases": [
+  { "id": 5, "type": "MOTIF", "points": 3, "cases": [
       { "dx": 0, "dy": 0, "regne": "CHAMPIGNON" },
       { "dx": 0, "dy": -2, "regne": "CHAMPIGNON" },
       { "dx": 1, "dy": -3, "regne": "VEGETAL" } ] },
-  { "type": "MOTIF", "points": 3, "cases": [
+  { "id": 6, "type": "MOTIF", "points": 3, "cases": [
       { "dx": 0, "dy": 0, "regne": "VEGETAL" },
       { "dx": 0, "dy": -2, "regne": "VEGETAL" },
       { "dx": -1, "dy": -3, "regne": "INSECTE" } ] },
-  { "type": "MOTIF", "points": 3, "cases": [
+  { "id": 7, "type": "MOTIF", "points": 3, "cases": [
       { "dx": 0, "dy": 0, "regne": "ANIMAL" },
       { "dx": 0, "dy": 2, "regne": "ANIMAL" },
       { "dx": 1, "dy": 3, "regne": "CHAMPIGNON" } ] },
-  { "type": "MOTIF", "points": 3, "cases": [
+  { "id": 8, "type": "MOTIF", "points": 3, "cases": [
       { "dx": 0, "dy": 0, "regne": "INSECTE" },
       { "dx": 0, "dy": 2, "regne": "INSECTE" },
       { "dx": -1, "dy": 3, "regne": "ANIMAL" } ] },
 
-  { "type": "RESSOURCES", "points": 2, "ressource": "CHAMPIGNON", "quantite": 3 },
-  { "type": "RESSOURCES", "points": 2, "ressource": "VEGETAL", "quantite": 3 },
-  { "type": "RESSOURCES", "points": 2, "ressource": "ANIMAL", "quantite": 3 },
-  { "type": "RESSOURCES", "points": 2, "ressource": "INSECTE", "quantite": 3 },
+  { "id": 9, "type": "RESSOURCES", "points": 2, "ressource": "CHAMPIGNON", "quantite": 3 },
+  { "id": 10, "type": "RESSOURCES", "points": 2, "ressource": "VEGETAL", "quantite": 3 },
+  { "id": 11, "type": "RESSOURCES", "points": 2, "ressource": "ANIMAL", "quantite": 3 },
+  { "id": 12, "type": "RESSOURCES", "points": 2, "ressource": "INSECTE", "quantite": 3 },
 
-  { "type": "OBJETS", "points": 3, "objets": ["PLUME", "ENCRIER", "PARCHEMIN"] },
-  { "type": "OBJETS", "points": 2, "objets": ["PLUME", "PLUME"] },
-  { "type": "OBJETS", "points": 2, "objets": ["ENCRIER", "ENCRIER"] },
-  { "type": "OBJETS", "points": 2, "objets": ["PARCHEMIN", "PARCHEMIN"] }
+  { "id": 13, "type": "OBJETS", "points": 3, "objets": ["PLUME", "ENCRIER", "PARCHEMIN"] },
+  { "id": 14, "type": "OBJETS", "points": 2, "objets": ["PLUME", "PLUME"] },
+  { "id": 15, "type": "OBJETS", "points": 2, "objets": ["ENCRIER", "ENCRIER"] },
+  { "id": 16, "type": "OBJETS", "points": 2, "objets": ["PARCHEMIN", "PARCHEMIN"] }
 ]
