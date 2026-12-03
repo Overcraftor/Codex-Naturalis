@@ -19,8 +19,7 @@ enum class Phase { MISE_EN_PLACE, POSE, PIOCHE, TERMINEE };
 enum class TypePioche { RESSOURCE, DORURE };
  
 class Partie {
-    // ----- Cartes et objectifs : créés par GameFactory, la partie en est propriétaire -----
-    // (déclarés AVANT les pioches : l'ordre de déclaration compte, voir le constructeur)
+    // ----- Cartes et objectifs -----
     std::vector<const CartePiochable*> cartesRessources;
     std::vector<const CartePiochable*> cartesDorures;
     std::vector<const CarteDepart*> cartesDepart;

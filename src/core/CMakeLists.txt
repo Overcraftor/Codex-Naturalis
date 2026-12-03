@@ -9,6 +9,7 @@ target_sources(CoreLib
                 board/Manuscrit.cpp 
                 engine/Pioche.cpp 
                 engine/GameFactory.cpp 
+                engine/Partie.cpp
                 players/Participant.cpp 
                 players/Joueur.cpp 
                 players/Tybor.cpp
@@ -25,6 +26,7 @@ target_sources(CoreLib
             board/Manuscrit.h
             engine/Pioche.h
             engine/GameFactory.h
+            engine/Partie.h
             players/Participant.h
             players/Joueur.h
             players/Tybor.h)
