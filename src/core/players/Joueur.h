@@ -32,8 +32,8 @@ public:
     void piocherVisible(Pioche& pioche, int indexVisible);
     void piocherSommet(Pioche& pioche);
 
-    void jouerTour(Pioche& piocheRessource, Pioche& piocheDorure);
-    int calculerScoreFinal() const;
+    void jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) override;
+    int calculerScoreFinal() const override;
 
     // score final avec les objectifs communs
     int calculerScoreFinalAvecCommuns(const std::vector<const Objectif*>& objectifsCommuns) const;

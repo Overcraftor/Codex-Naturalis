@@ -8,7 +8,7 @@ Le jeu est jouable de 1 à 4 joueurs, incluant un mode solo, en mode console ou 
 ##  Prérequis
 Pour compiler et exécuter ce projet, vous devez disposer des outils suivants :
 * **Compilateur C++ (17 ou +)**
-* **CMake** (version 3.28.1 minimum)
+* **CMake** (version 3.20 minimum)
 * **Qt 6** 
 
 Sur Ubuntu/Debian, installez les dépendances avec :

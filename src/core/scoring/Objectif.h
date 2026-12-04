@@ -34,8 +34,8 @@ public:
     ObjectifRessources(const int id, const int pts, const Resource r, const int qte = 3)
         : Objectif(id, pts), ressource(r), quantite(qte) {}
 
-    int evaluer(const Manuscrit& m) const;
-    bool favorise(const CartePiochable& carte) const;
+    int evaluer(const Manuscrit& m) const override;
+    bool favorise(const CartePiochable& carte) const override;
     Resource getRessource() const { return ressource; }
     int getQuantite() const { return quantite; }
 };
@@ -47,9 +47,9 @@ public:
     ObjectifObjets(const int id, const int pts, std::vector<Object> objs)
         : Objectif(id, pts), objets(std::move(objs)) {}
 
-    int evaluer(const Manuscrit& m) const;
-    bool favorise(const CartePiochable& carte) const;
-        const std::vector<Object>& getObjets() const { return objets; }
+    int evaluer(const Manuscrit& m) const override;
+    bool favorise(const CartePiochable& carte) const override;
+    const std::vector<Object>& getObjets() const { return objets; }
 };
 
 
@@ -60,8 +60,8 @@ class ObjectifMotif : public Objectif {
 public:
     ObjectifMotif(const int id, const int pts, std::vector<std::pair<int, int>> positionsRelatives, std::vector<Resource> regne);
 
-    int evaluer(const Manuscrit& m) const;
-    bool favorise(const CartePiochable& carte) const;
+    int evaluer(const Manuscrit& m) const override;
+    bool favorise(const CartePiochable& carte) const override;
     
     const std::vector<std::pair<int, int>>& getPositions() const { return offsets; }
     const std::vector<Resource>& getRegnes() const { return regnesCibles; }
