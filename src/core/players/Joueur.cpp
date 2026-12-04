@@ -7,6 +7,7 @@
 
 Joueur::Joueur(const std::string& nom) : Participant(nom) {}
 
+// La carte de départ est l'origine du repère du manuscrit (x vers la droite, y vers le haut).
 void Joueur::placerCarteDepart(const CarteDepart& carteDepart, bool recto) {
     manuscrit.poser(carteDepart, recto, 0, 0);
 }
@@ -29,6 +30,8 @@ void Joueur::jouerCarte(size_t indexMain, bool recto, int x, int y) {
     manuscrit.poser(*carte, recto, x, y);
 
     // Calcul des points gagnés par cette pose
+    // (après poser(), pour que la carte compte dans ses propres ressources/objets et que ses coins recouverts
+    // soient connus ; le verso ne rapporte rien)
     if (recto) {
         std::optional<Placement> placementOpt = manuscrit.getPlacement(x, y);
         if (placementOpt.has_value()) {
@@ -65,9 +68,11 @@ void Joueur::piocherSommet(Pioche& pioche) {
     }
 }
 
+// Volontairement vide : le tour d'un humain est piloté pas à pas par Partie/la console (pose puis pioche).
 void Joueur::jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) {
 }
 
+// Score de partie + objectifs personnels (secret) ; les objectifs communs sont ajoutés par la fonction suivante.
 int Joueur::calculerScoreFinal() const {
     int total = score;
 

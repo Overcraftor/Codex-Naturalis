@@ -8,9 +8,11 @@ class CartePiochable;
 class CarteDepart;
 class Pioche;
 
+// Joueur humain : possède son manuscrit et une main de 3 cartes au plus.
 class Joueur : public Participant {
 private:
     Manuscrit manuscrit;
+    // pointeurs non possédés : Partie libère les cartes avec GameFactory::liberer, une seule fois
     std::vector<const CartePiochable*> main;
 
 public:

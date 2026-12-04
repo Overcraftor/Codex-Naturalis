@@ -11,6 +11,7 @@ void Participant::ajouterPoints(const unsigned int points) {
     score += points;
 }
 
+// On stocke seulement le pointeur : l'objectif reste la propriété de Partie.
 void Participant::ajouterObjectif(const Objectif* obj) {
     if (!obj) {
         throw std::invalid_argument("Objectif nul invalide.");

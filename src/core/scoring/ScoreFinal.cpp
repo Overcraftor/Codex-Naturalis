@@ -2,6 +2,7 @@
 
 #include "Objectif.h"
 
+// Les objectifs communs et l'objectif secret s'évaluent sur le manuscrit du joueur ; ils ne comptent qu'en fin de partie.
 ScoreFinal calculerScoreFinal(const int pointsPartie,
                               const Manuscrit& manuscrit,
                               const std::vector<const Objectif*>& objectifsCommuns,
@@ -20,6 +21,7 @@ ScoreFinal calculerScoreFinal(const int pointsPartie,
     return score;
 }
 
+// Départage : total le plus élevé, puis plus de points d'objectifs, sinon victoire partagée (plusieurs indices renvoyés).
 std::vector<std::size_t> determinerGagnants(const std::vector<ScoreFinal>& scores)
 {
     std::vector<std::size_t> gagnants;

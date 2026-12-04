@@ -4,6 +4,7 @@
 class Manuscrit;
 struct Placement;
 
+// Règle de points d'une carte dorure, appliquée une seule fois, au moment où la carte est posée (recto).
 class RegleDePoints {
 protected:
     int valeur;
@@ -36,6 +37,7 @@ public:
     int calculer(const Manuscrit& m, const Placement& p) const override;
 };
 
+// Points pour chaque coin de cartes déjà posées que cette carte vient recouvrir.
 class PointsParCoinRecouvert : public RegleDePoints {
 public:
     explicit PointsParCoinRecouvert(const int val) : RegleDePoints(val) {}

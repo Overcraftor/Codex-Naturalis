@@ -10,6 +10,7 @@ Tybor::Tybor(const bool modeDifficile) : Participant("Tybor") {
     compteurRegnes[Resource::ANIMAL] = 0;
     compteurRegnes[Resource::INSECTE] = 0;
 
+    // le mode difficile donne 4 points d'avance à Tybor
     if (modeDifficile) {
         ajouterPoints(4);
     }
@@ -20,6 +21,7 @@ int Tybor::getNbCartesRegne(const Resource regne) const {
     return (it != compteurRegnes.end()) ? it->second : 0;
 }
 
+// Tybor n'a pas de manuscrit : ses "ressources" sont le nombre de cartes collectées par règne.
 bool Tybor::possedeRessourcesPour(const Face& recto) const {
     std::map<Resource, int> coutRequis;
     for (Resource r : recto.getCout()) {
@@ -34,6 +36,7 @@ bool Tybor::possedeRessourcesPour(const Face& recto) const {
     return true;
 }
 
+// Les objectifs de Tybor sont les objectifs communs de la partie.
 bool Tybor::correspondAUnObjectifCommun(const CartePiochable& carte) const {
     for (const Objectif* obj : objectifs) {
         if (obj != nullptr && obj->favorise(carte)) {
@@ -43,6 +46,7 @@ bool Tybor::correspondAUnObjectifCommun(const CartePiochable& carte) const {
     return false;
 }
 
+// Applique à une colonne (une carte dorure + une carte ressource visibles) la règle de Tybor, par priorité décroissante.
 void Tybor::resoudreColonne(size_t indexColonne, Pioche& piocheRessource, Pioche& piocheDorure) {
     const auto& visiblesDor = piocheDorure.getVisibles();
     const auto& visiblesRes = piocheRessource.getVisibles();
@@ -83,11 +87,13 @@ void Tybor::resoudreColonne(size_t indexColonne, Pioche& piocheRessource, Pioche
     }
 }
 
+// Un tour de Tybor traite les deux premières colonnes de cartes visibles.
 void Tybor::jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) {
     resoudreColonne(0, piocheRessource, piocheDorure);
     resoudreColonne(1, piocheRessource, piocheDorure);
 }
 
+// Pas de manuscrit, donc pas d'évaluation d'objectifs : son score est simplement ses points accumulés.
 int Tybor::calculerScoreFinal() const {
 
     return static_cast<int>(score);

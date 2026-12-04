@@ -6,6 +6,7 @@
 class Manuscrit;
 class Objectif;
 
+// Score d'un joueur en fin de partie ; les deux parts sont séparées pour pouvoir départager les égalités.
 struct ScoreFinal {
     int pointsPartie = 0;
     int pointsObjectifs = 0;
