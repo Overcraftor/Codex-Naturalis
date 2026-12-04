@@ -189,6 +189,8 @@ void Partie::verifierDeclenchementFin() {
     bool vingtPoints = false;
     for (const auto& joueur : joueurs)
         if (joueur->getScore() >= 20) vingtPoints = true;
+    if (tybor != nullptr && tybor->getScore() >= 20)
+        vingtPoints = true;
     bool piochesVides = piocheRessource.getNbReserve() == 0 && piocheDorure.getNbReserve() == 0;
     if (vingtPoints || piochesVides) {
         finDeclenchee = true;
