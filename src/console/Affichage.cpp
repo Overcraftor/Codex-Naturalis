@@ -93,6 +93,8 @@ std::string texteCout(const std::vector<Resource>& cout) {
     return texte;
 }
 
+// Un coin est recouvert si la carte voisine en diagonale a été posée APRÈS celle-ci (ordre plus grand) ;
+// repère : x vers la droite, y vers le haut, donc HG = (-1,+1), HD = (+1,+1), BG = (-1,-1), BD = (+1,-1).
 bool coinRecouvert(const Manuscrit& manuscrit, const Placement& p, const PositionCoin pos) {
     int dx = 0;
     int dy = 0;
@@ -106,6 +108,8 @@ bool coinRecouvert(const Manuscrit& manuscrit, const Placement& p, const Positio
     return voisin.has_value() && voisin->ordre > p.ordre;
 }
 
+// Dessine une carte en bloc de texte ; manuscrit/placement ne sont fournis que pour une carte posée,
+// afin d'afficher ### sur ses coins recouverts (main et pioches n'en ont pas).
 Bloc dessinerCarte(const Carte& carte, const bool recto, const Manuscrit* manuscrit = nullptr, const Placement* placement = nullptr) {
     const Face& face = recto ? carte.getRecto() : carte.getVerso();
     const std::string bord = "+" + std::string(LARGEUR_CARTE, '-') + "+";
@@ -142,6 +146,7 @@ Bloc avecTitre(const std::string& titre, Bloc bloc) {
     return bloc;
 }
 
+// Place plusieurs blocs côte à côte, alignés en colonnes (chaque bloc est complété à sa largeur maximale).
 void afficherBlocs(std::ostream& out, const std::vector<Bloc>& blocs) {
     size_t hauteur = 0;
     std::vector<size_t> largeurs(blocs.size(), 0);
@@ -214,6 +219,7 @@ void afficherManuscrit(std::ostream& out, const Manuscrit& manuscrit) {
         return;
     }
 
+    // Affichage en liste par ordre de pose (et non en grille 2D) : plus lisible dans une console.
     std::vector<Placement> placements;
     for (const auto& [coords, placement] : grille)
         placements.push_back(placement);
@@ -259,6 +265,7 @@ void afficherObjectif(std::ostream& out, const Objectif& objectif) {
             out << " " << nomObjet(o);
         out << '\n';
     } else if (const auto* motif = dynamic_cast<const ObjectifMotif*>(&objectif)) {
+        // le motif est dessiné de haut en bas (y décroissant) pour respecter le repère du manuscrit
         out << points << " par motif (x vers la droite, y vers le haut) :\n";
         const auto& positions = motif->getPositions();
         const auto& regnes = motif->getRegnes();
