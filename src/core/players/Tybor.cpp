@@ -5,10 +5,11 @@
 #include "scoring/Objectif.h"
 
 Tybor::Tybor(const bool modeDifficile) : Participant("Tybor") {
-    compteurRegnes[Resource::CHAMPIGNON] = 0;
-    compteurRegnes[Resource::VEGETAL] = 0;
-    compteurRegnes[Resource::ANIMAL] = 0;
-    compteurRegnes[Resource::INSECTE] = 0;
+    // Tybor commence avec une carte ressource de chaque règne, face verso (règle du mode solo)
+    compteurRegnes[Resource::CHAMPIGNON] = 1;
+    compteurRegnes[Resource::VEGETAL] = 1;
+    compteurRegnes[Resource::ANIMAL] = 1;
+    compteurRegnes[Resource::INSECTE] = 1;
 
     // le mode difficile donne 4 points d'avance à Tybor
     if (modeDifficile) {
