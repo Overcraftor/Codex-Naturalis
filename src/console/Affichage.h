@@ -24,6 +24,10 @@ void afficherInventaire(std::ostream& out, const Manuscrit& manuscrit);
 
 void afficherObjectif(std::ostream& out, const Objectif& objectif);
 
+// Explication complète des symboles (début de partie).
 void afficherLegende(std::ostream& out);
+
+// Rappel des symboles en une ligne (à chaque tour).
+void afficherRappel(std::ostream& out);
 
 }

@@ -46,7 +46,7 @@ std::string lireLigne(std::istream& in) {
 
 int lireEntier(std::istream& in, std::ostream& out, const std::string& question, const int min, const int max) {
     while (true) {
-        out << question << " (q pour quitter) : " << std::flush;
+        out << question << " [q pour quitter]\n> " << std::flush;
         const std::string ligne = lireLigne(in);
         try {
             size_t lu = 0;
@@ -55,12 +55,12 @@ int lireEntier(std::istream& in, std::ostream& out, const std::string& question,
                 return valeur;
         } catch (const std::exception&) {
         }
-        out << "Entree invalide : tapez un nombre entre " << min << " et " << max << ".\n";
+        out << "Je n'ai pas compris : tapez un nombre entre " << min << " et " << max << ".\n";
     }
 }
 
 void attendre(std::istream& in, std::ostream& out, const std::string& message) {
-    out << message << " (Entree) : " << std::flush;
+    out << message << "\n> " << std::flush;
     lireLigne(in);
 }
 
@@ -79,7 +79,7 @@ std::string abreviationRegne(const Resource r) {
         case Resource::ANIMAL:     return "ANI";
         case Resource::CHAMPIGNON: return "CHA";
         case Resource::INSECTE:    return "INS";
-        default:                   return "---";
+        default:                   return "???";
     }
 }
 
@@ -112,7 +112,7 @@ std::vector<std::pair<int, int>> emplacementsPossibles(const Manuscrit& manuscri
 }
 
 void afficherObjectifsCommuns(std::ostream& out, const Partie& partie) {
-    out << "Objectifs communs :\n";
+    out << "Les objectifs communs :\n";
     int numero = 1;
     for (const Objectif* objectif : partie.getObjectifsCommuns()) {
         out << "  [" << numero++ << "] ";
@@ -121,7 +121,7 @@ void afficherObjectifsCommuns(std::ostream& out, const Partie& partie) {
 }
 
 void afficherScores(std::ostream& out, const Partie& partie) {
-    out << "Scores :";
+    out << "Les scores :";
     for (int i = 0; i < partie.getNbJoueurs(); ++i)
         out << (i == 0 ? " " : " | ") << partie.getJoueur(i).getNom() << " " << partie.getJoueur(i).getScore();
     if (partie.getTybor() != nullptr)
@@ -132,11 +132,9 @@ void afficherScores(std::ostream& out, const Partie& partie) {
 void afficherEtat(std::ostream& out, const Partie& partie) {
     const Joueur& joueur = partie.getJoueurCourant();
 
-    out << "\n=================================================\n";
-    out << "Tour de " << joueur.getNom();
+    out << "\n\nC'est au tour de " << joueur.getNom() << " de jouer.\n";
     if (partie.isFinDeclenchee())
-        out << "   [fin de partie declenchee : dernier tour]";
-    out << '\n';
+        out << "La fin de partie est declenchee : c'est le dernier tour.\n";
     afficherScores(out, partie);
     out << '\n';
 
@@ -147,16 +145,17 @@ void afficherEtat(std::ostream& out, const Partie& partie) {
         Affichage::afficherObjectif(out, *objectif);
     }
 
-    out << "\n--- Votre manuscrit ---\n";
+    out << "\nVotre manuscrit :\n";
     Affichage::afficherManuscrit(out, joueur.getManuscrit());
     Affichage::afficherInventaire(out, joueur.getManuscrit());
 
-    out << "\n--- Pioches ---\n";
+    out << "\nLes pioches :\n";
     Affichage::afficherPioches(out, partie.getPiocheRessource(), partie.getPiocheDorure());
 
-    out << "\n--- Votre main ---\n";
+    out << "\nVotre main :\n";
     Affichage::afficherMain(out, joueur.getMain());
-    Affichage::afficherLegende(out);
+    out << '\n';
+    Affichage::afficherRappel(out);
 }
 
 // Phase de pose : si la combinaison carte/face n'a aucun emplacement valide, on ne fait rien et la phase
@@ -167,29 +166,29 @@ void jouerPose(std::istream& in, std::ostream& out, Partie& partie) {
     if (main.empty())
         throw Abandon();
 
-    const int carte = lireEntier(in, out, "Carte a poser (1 a " + std::to_string(main.size()) + ")", 1, static_cast<int>(main.size()));
-    const int face = lireEntier(in, out, "Face (1 = recto, 2 = verso)", 1, 2);
+    const int carte = lireEntier(in, out, "\nQuelle carte voulez-vous poser (1 a " + std::to_string(main.size()) + ") ?", 1, static_cast<int>(main.size()));
+    const int face = lireEntier(in, out, "De quel cote ? (1 = recto, 2 = verso)", 1, 2);
     const bool recto = (face == 1);
 
     const auto emplacements = emplacementsPossibles(joueur.getManuscrit(), *main[static_cast<size_t>(carte - 1)], recto);
     if (emplacements.empty()) {
-        out << "Aucun emplacement possible avec cette carte sur cette face (cout non rempli ou aucun coin libre).\n"
-               "Choisissez une autre carte ou une autre face.\n";
+        out << "Impossible de poser cette carte de ce cote (cout non rempli ou aucun coin libre).\n"
+               "Choisissez une autre carte ou l'autre cote.\n";
         return;
     }
 
-    out << "Emplacements possibles :\n";
+    out << "Vous pouvez la poser a ces endroits :\n";
     for (size_t i = 0; i < emplacements.size(); ++i)
         out << "  [" << i + 1 << "] x=" << emplacements[i].first << ", y=" << emplacements[i].second << '\n';
 
-    const int choix = lireEntier(in, out, "Emplacement (1 a " + std::to_string(emplacements.size()) + ")", 1,
+    const int choix = lireEntier(in, out, "A quel endroit (1 a " + std::to_string(emplacements.size()) + ") ?", 1,
                                  static_cast<int>(emplacements.size()));
     const auto [x, y] = emplacements[static_cast<size_t>(choix - 1)];
 
     try {
         partie.poser(carte - 1, recto, x, y);
     } catch (const std::exception& erreur) {
-        out << "Pose impossible : " << erreur.what() << '\n';
+        out << "Impossible de poser la carte : " << erreur.what() << '\n';
     }
 }
 
@@ -210,18 +209,18 @@ std::vector<Choix> choixDePioche(const Partie& partie) {
 }
 
 void jouerPioche(std::istream& in, std::ostream& out, Partie& partie) {
-    out << "\n--- Pioche ---\n";
+    out << "\nLes pioches :\n";
     Affichage::afficherPioches(out, partie.getPiocheRessource(), partie.getPiocheDorure());
 
     const std::vector<Choix> choix = choixDePioche(partie);
     if (choix.empty())
         throw Abandon();
 
-    out << "\nQue piocher ?\n";
+    out << "\nQue voulez-vous piocher ?\n";
     for (size_t i = 0; i < choix.size(); ++i)
         out << "  [" << i + 1 << "] " << choix[i].libelle << '\n';
 
-    const int numero = lireEntier(in, out, "Votre choix (1 a " + std::to_string(choix.size()) + ")", 1, static_cast<int>(choix.size()));
+    const int numero = lireEntier(in, out, "Votre choix (1 a " + std::to_string(choix.size()) + ") ?", 1, static_cast<int>(choix.size()));
     const Choix& retenu = choix[static_cast<size_t>(numero - 1)];
 
     try {
@@ -230,24 +229,24 @@ void jouerPioche(std::istream& in, std::ostream& out, Partie& partie) {
         else
             partie.piocherVisible(retenu.type, retenu.index);
     } catch (const std::exception& erreur) {
-        out << "Pioche impossible : " << erreur.what() << '\n';
+        out << "Impossible de piocher : " << erreur.what() << '\n';
     }
 }
 
 std::vector<std::string> saisirJoueurs(std::istream& in, std::ostream& out, bool& tyborDifficile) {
-    out << "=== CODEX NATURALIS ===\n\n";
-    const int nombre = lireEntier(in, out, "Nombre de joueurs (1 = solo contre Tybor, 2 a 4)", 1, 4);
+    out << "Bienvenue dans Codex Naturalis !\n\n";
+    const int nombre = lireEntier(in, out, "Combien de joueurs ? (1 = solo contre Tybor, 2 a 4)", 1, 4);
 
     std::vector<std::string> noms;
     for (int i = 1; i <= nombre; ++i) {
-        out << "Nom du joueur " << i << " (vide = Joueur " << i << ") : " << std::flush;
+        out << "Quel est le nom du joueur " << i << " ? (Entree = Joueur " << i << ")\n> " << std::flush;
         std::string nom = lireLigne(in);
         noms.push_back(nom.empty() ? "Joueur " + std::to_string(i) : nom);
     }
 
     tyborDifficile = false;
     if (nombre == 1) {
-        const int difficulte = lireEntier(in, out, "Difficulte de Tybor (1 = normal, 2 = difficile)", 1, 2);
+        const int difficulte = lireEntier(in, out, "Quelle difficulte pour Tybor ? (1 = normal, 2 = difficile)", 1, 2);
         tyborDifficile = (difficulte == 2);
     }
     return noms;
@@ -257,23 +256,23 @@ std::vector<std::string> saisirJoueurs(std::istream& in, std::ostream& out, bool
 void miseEnPlace(std::istream& in, std::ostream& out, Partie& partie) {
     for (int i = 0; i < partie.getNbJoueurs(); ++i) {
         const std::string& nom = partie.getJoueur(i).getNom();
-        out << "\n--- Mise en place : " << nom << " ---\n";
+        out << "\n" << nom << ", preparons votre jeu.\n";
         out << "Votre carte de depart :\n";
         Affichage::afficherCarte(out, partie.getCarteDepart(i), true);
         Affichage::afficherCarte(out, partie.getCarteDepart(i), false);
-        const int face = lireEntier(in, out, "Face a jouer (1 = recto, 2 = verso)", 1, 2);
+        const int face = lireEntier(in, out, "De quel cote voulez-vous la jouer ? (1 = recto, 2 = verso)", 1, 2);
         partie.choisirFaceDepart(i, face == 1);
 
-        out << "\nObjectifs proposes, gardez-en un en secret :\n";
+        out << "\nChoisissez votre objectif secret parmi ces deux :\n";
         for (int choix = 0; choix < 2; ++choix) {
             out << "  [" << choix + 1 << "] ";
             Affichage::afficherObjectif(out, partie.getObjectifPropose(i, choix));
         }
-        const int secret = lireEntier(in, out, "Objectif secret (1 ou 2)", 1, 2);
+        const int secret = lireEntier(in, out, "Lequel gardez-vous ? (1 ou 2)", 1, 2);
         partie.choisirObjectifSecret(i, secret - 1);
 
         if (partie.getNbJoueurs() > 1) {
-            attendre(in, out, "Memorisez votre choix puis passez la main");
+            attendre(in, out, "Memorisez votre choix, appuyez sur Entree puis passez la main.");
             masquerEcran(out);
         }
     }
@@ -283,8 +282,7 @@ void miseEnPlace(std::istream& in, std::ostream& out, Partie& partie) {
 // Départage (calculé par Partie) : plus de points d'objectifs en cas d'égalité, sinon victoire partagée.
 // En solo, une égalité avec Tybor est comptée comme une défaite.
 void afficherResultats(std::ostream& out, const Partie& partie) {
-    out << "\n=================================================\n";
-    out << "FIN DE PARTIE\n\n";
+    out << "\n\nLa partie est terminee !\n\n";
 
     const auto& scores = partie.getScoresFinaux();
     for (int i = 0; i < partie.getNbJoueurs(); ++i) {
@@ -297,13 +295,13 @@ void afficherResultats(std::ostream& out, const Partie& partie) {
         const int tybor = static_cast<int>(partie.getTybor()->getScore());
         out << "Tybor : " << tybor << " pts\n\n";
         if (scores.front().total() > tybor)
-            out << "Victoire : " << partie.getJoueur(0).getNom() << " bat Tybor !\n";
+            out << "Bravo " << partie.getJoueur(0).getNom() << ", vous avez battu Tybor !\n";
         else
-            out << "Defaite : Tybor l'emporte.\n";
+            out << "Tybor remporte la partie.\n";
         return;
     }
 
-    out << "\nClassement :\n";
+    out << "\nLe classement :\n";
     int rang = 1;
     for (const int index : partie.getClassement())
         out << "  " << rang++ << ". " << partie.getJoueur(index).getNom() << " (" << scores[static_cast<size_t>(index)].total() << " pts)\n";
@@ -311,9 +309,9 @@ void afficherResultats(std::ostream& out, const Partie& partie) {
     const std::vector<int> gagnants = partie.getGagnants();
     out << '\n';
     if (gagnants.size() == 1) {
-        out << "Gagnant : " << partie.getJoueur(gagnants.front()).getNom() << '\n';
+        out << partie.getJoueur(gagnants.front()).getNom() << " remporte la partie !\n";
     } else {
-        out << "Egalite, victoire partagee :";
+        out << "Egalite, la victoire est partagee entre :";
         for (const int index : gagnants)
             out << " " << partie.getJoueur(index).getNom();
         out << '\n';
@@ -331,11 +329,13 @@ void lancer(std::istream& in, std::ostream& out) {
         const std::vector<std::string> noms = saisirJoueurs(in, out, tyborDifficile);
 
         Partie partie(noms, tyborDifficile);
+        out << '\n';
+        Affichage::afficherLegende(out);
         miseEnPlace(in, out, partie);
 
         if (partie.getNbJoueurs() > 1) {
             masquerEcran(out);
-            attendre(in, out, "Premier joueur : " + partie.getJoueurCourant().getNom() + ", appuyez pour commencer");
+            attendre(in, out, partie.getJoueurCourant().getNom() + " commence. Appuyez sur Entree.");
         }
 
         while (partie.getPhase() != Phase::TERMINEE) {
@@ -352,7 +352,7 @@ void lancer(std::istream& in, std::ostream& out) {
         if (partie.getPhase() == Phase::TERMINEE)
             afficherResultats(out, partie);
     } catch (const Abandon&) {
-        out << "\nPartie abandonnee.\n";
+        out << "\nLa partie a ete abandonnee.\n";
     } catch (const std::exception& erreur) {
         out << "\nErreur : " << erreur.what() << '\n';
     }
