@@ -11,8 +11,7 @@ protected:
     Carte(int id, Face* recto, Face* verso);
 
 public:
-    virtual ~Carte()
-    {
+    virtual ~Carte(){
         delete recto;
         delete verso;
     };
