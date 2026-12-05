@@ -33,3 +33,10 @@ install(TARGETS Codex_GUI
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(Codex_GUI)
 endif()
+
+add_custom_command(TARGET Codex_GUI POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/assets"
+        "$<TARGET_FILE_DIR:Codex_GUI>/assets"
+)
+

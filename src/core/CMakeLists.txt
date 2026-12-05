@@ -44,5 +44,3 @@ FetchContent_MakeAvailable(json)
 target_link_libraries(CoreLib PRIVATE nlohmann_json::nlohmann_json)
 
 target_include_directories(CoreLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-
-file(COPY ${CMAKE_SOURCE_DIR}/assets DESTINATION ${CMAKE_BINARY_DIR})
