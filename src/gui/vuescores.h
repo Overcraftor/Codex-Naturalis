@@ -1,0 +1,26 @@
+#ifndef VUESCORES_H
+#define VUESCORES_H
+
+#include <QWidget>
+#include <QVBoxLayout>
+
+class Partie;
+
+// Tableau des scores pendant la partie : un joueur par ligne,
+// le joueur courant est mis en avant. En solo, Tybor est ajouté en dernier.
+class VueScores : public QWidget {
+    Q_OBJECT
+public:
+    explicit VueScores(QWidget* parent = nullptr);
+
+    // À appeler après chaque action (pose, pioche)
+    void mettreAJour(const Partie& partie);
+
+private:
+    QVBoxLayout* layoutLignes;
+
+    void viderLignes();
+    void ajouterLigne(const QString& couleur, const QString& nom, unsigned int score, bool courant);
+};
+
+#endif // VUESCORES_H

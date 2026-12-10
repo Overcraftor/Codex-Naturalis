@@ -19,6 +19,9 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         vuecarte.h vuecarte.cpp
         vuepartie.h vuepartie.cpp
         vueparametres.h vueparametres.cpp
+        vuescores.h vuescores.cpp
+        vueobjectifs.h vueobjectifs.cpp
+        vuefinpartie.h vuefinpartie.cpp
     )
 endif()
 
