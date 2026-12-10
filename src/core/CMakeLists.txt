@@ -13,6 +13,7 @@ target_sources(CoreLib
                 players/Participant.cpp 
                 players/Joueur.cpp 
                 players/Tybor.cpp
+                Regnes.cpp
         INTERFACE
         FILE_SET HEADERS
         FILES
@@ -20,6 +21,7 @@ target_sources(CoreLib
             cards/Coin.h
             cards/Carte.h
             Types.h
+            Regnes.h
             scoring/RegleDePoints.h
             scoring/Objectif.h
             scoring/ScoreFinal.h

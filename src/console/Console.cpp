@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "Affichage.h"
+#include "Regnes.h"
 #include "board/Manuscrit.h"
 #include "cards/Carte.h"
 #include "engine/Partie.h"
@@ -74,13 +75,7 @@ std::string nomType(const TypePioche type) {
 }
 
 std::string abreviationRegne(const Resource r) {
-    switch (r) {
-        case Resource::VEGETAL:    return "VEG";
-        case Resource::ANIMAL:     return "ANI";
-        case Resource::CHAMPIGNON: return "CHA";
-        case Resource::INSECTE:    return "INS";
-        default:                   return "???";
-    }
+    return r == Resource::AUCUNE ? "???" : getInfoRegne(r).abreviation;
 }
 
 // Liste les cases où la carte peut être posée : on ne teste que la boîte englobante du manuscrit élargie
@@ -124,8 +119,8 @@ void afficherScores(std::ostream& out, const Partie& partie) {
     out << "Les scores :";
     for (int i = 0; i < partie.getNbJoueurs(); ++i)
         out << (i == 0 ? " " : " | ") << partie.getJoueur(i).getNom() << " " << partie.getJoueur(i).getScore();
-    if (partie.getTybor() != nullptr)
-        out << " | Tybor " << partie.getTybor()->getScore();
+    for (int i = 0; i < partie.getNbAdversaires(); ++i)
+        out << " | " << partie.getAdversaire(i).getNom() << " " << partie.getAdversaire(i).getScore();
     out << '\n';
 }
 
@@ -197,10 +192,10 @@ void afficherTourTybor(std::ostream& out, const Partie& partie, const EtatTybor&
     if (!aPris && !aMarque)
         out << "  Il n'a rien pu prendre.\n";
 
-    out << "  Tybor a maintenant " << tybor->getScore() << " points. Ses ressources : VEG "
-        << tybor->getNbCartesRegne(Resource::VEGETAL) << " | ANI " << tybor->getNbCartesRegne(Resource::ANIMAL)
-        << " | CHA " << tybor->getNbCartesRegne(Resource::CHAMPIGNON) << " | INS "
-        << tybor->getNbCartesRegne(Resource::INSECTE) << '\n';
+    out << "  Tybor a maintenant " << tybor->getScore() << " points. Ses ressources :";
+    for (size_t i = 0; i < getRegnes().size(); ++i)
+        out << (i == 0 ? " " : " | ") << getRegnes()[i].abreviation << " " << tybor->getNbCartesRegne(getRegnes()[i].regne);
+    out << '\n';
 }
 
 // Phase de pose : si la combinaison carte/face n'a aucun emplacement valide, on ne fait rien et la phase
@@ -341,13 +336,20 @@ void afficherResultats(std::ostream& out, const Partie& partie) {
             << " pts d'objectifs = " << score.total() << " pts\n";
     }
 
-    if (partie.getTybor() != nullptr) {
-        const int tybor = static_cast<int>(partie.getTybor()->getScore());
-        out << "Tybor : " << tybor << " pts\n\n";
-        if (scores.front().total() > tybor)
-            out << "Bravo " << partie.getJoueur(0).getNom() << ", vous avez battu Tybor !\n";
+    // Mode solo : le joueur gagne s'il bat chacun des adversaires automatiques
+    if (partie.getNbAdversaires() > 0) {
+        const Participant* meilleur = nullptr;
+        for (int i = 0; i < partie.getNbAdversaires(); ++i) {
+            const Participant& ia = partie.getAdversaire(i);
+            out << ia.getNom() << " : " << ia.calculerScoreFinal() << " pts\n";
+            if (meilleur == nullptr || ia.calculerScoreFinal() > meilleur->calculerScoreFinal())
+                meilleur = &ia;
+        }
+        out << '\n';
+        if (scores.front().total() > meilleur->calculerScoreFinal())
+            out << "Bravo " << partie.getJoueur(0).getNom() << ", vous avez battu " << meilleur->getNom() << " !\n";
         else
-            out << "Tybor remporte la partie.\n";
+            out << meilleur->getNom() << " remporte la partie.\n";
         return;
     }
 

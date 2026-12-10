@@ -8,7 +8,7 @@
 #include <QHeaderView>
 #include "engine/Partie.h"
 #include "players/Joueur.h"
-#include "players/Tybor.h"
+#include "players/Participant.h"
 #include "scoring/ScoreFinal.h"
 
 static const char* styleFenetre = R"(
@@ -40,10 +40,10 @@ VueFinPartie::VueFinPartie(const Partie& partie, QWidget* parent) : QDialog(pare
 
     const std::vector<ScoreFinal>& scores = partie.getScoresFinaux();
     const std::vector<int> classement = partie.getClassement();
-    const bool solo = (partie.getTybor() != nullptr);
+    const bool solo = (partie.getNbAdversaires() > 0);
 
     // ----- Tableau : rang, nom, points de partie, points d'objectifs, total -----
-    const int nbLignes = static_cast<int>(classement.size()) + (solo ? 1 : 0);
+    const int nbLignes = static_cast<int>(classement.size()) + partie.getNbAdversaires();
     QTableWidget* tableau = new QTableWidget(nbLignes, 5, this);
     tableau->setHorizontalHeaderLabels({"Rang", "Joueur", "Partie", "Objectifs", "Total"});
     tableau->verticalHeader()->hide();
@@ -75,13 +75,15 @@ VueFinPartie::VueFinPartie(const Partie& partie, QWidget* parent) : QDialog(pare
         tableau->setItem(ligne, 4, cellule(QString::number(score.total()), true));
         ++ligne;
     }
-    if (solo) {
-        // Tybor n'a qu'un score de partie
+    // Adversaires automatiques (Tybor) : pas de points d'objectifs séparés
+    for (int i = 0; i < partie.getNbAdversaires(); ++i) {
+        const Participant& ia = partie.getAdversaire(i);
         tableau->setItem(ligne, 0, cellule(""));
-        tableau->setItem(ligne, 1, cellule("Tybor"));
-        tableau->setItem(ligne, 2, cellule(QString::number(partie.getTybor()->getScore())));
+        tableau->setItem(ligne, 1, cellule(QString::fromStdString(ia.getNom())));
+        tableau->setItem(ligne, 2, cellule(QString::number(ia.getScore())));
         tableau->setItem(ligne, 3, cellule("-"));
-        tableau->setItem(ligne, 4, cellule(QString::number(partie.getTybor()->getScore()), true));
+        tableau->setItem(ligne, 4, cellule(QString::number(ia.calculerScoreFinal()), true));
+        ++ligne;
     }
     if (solo)
         tableau->hideColumn(0);   // pas de rang en solo
@@ -95,11 +97,16 @@ VueFinPartie::VueFinPartie(const Partie& partie, QWidget* parent) : QDialog(pare
     // ----- Phrase de résultat (même logique que la console) -----
     QString resultat;
     if (solo) {
-        const int tybor = static_cast<int>(partie.getTybor()->getScore());
-        if (scores.front().total() > tybor)
-            resultat = "Bravo " + QString::fromStdString(partie.getJoueur(0).getNom()) + ", vous avez battu Tybor !";
+        // le joueur gagne s'il bat chacun des adversaires
+        const Participant* meilleur = &partie.getAdversaire(0);
+        for (int i = 1; i < partie.getNbAdversaires(); ++i)
+            if (partie.getAdversaire(i).calculerScoreFinal() > meilleur->calculerScoreFinal())
+                meilleur = &partie.getAdversaire(i);
+        const QString nomIa = QString::fromStdString(meilleur->getNom());
+        if (scores.front().total() > meilleur->calculerScoreFinal())
+            resultat = "Bravo " + QString::fromStdString(partie.getJoueur(0).getNom()) + ", vous avez battu " + nomIa + " !";
         else
-            resultat = "Tybor remporte la partie.";
+            resultat = nomIa + " remporte la partie.";
     } else {
         const std::vector<int> gagnants = partie.getGagnants();
         if (gagnants.size() == 1) {

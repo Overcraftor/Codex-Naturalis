@@ -13,6 +13,7 @@
 #include "cards/Face.h"
 #include "engine/Pioche.h"
 #include "scoring/Objectif.h"
+#include "Regnes.h"
 
 namespace {
 
@@ -23,13 +24,7 @@ constexpr size_t PAR_LIGNE = 3;
 using Bloc = std::vector<std::string>;
 
 std::string nomRessource(const Resource r) {
-    switch (r) {
-        case Resource::VEGETAL:    return "VEG";
-        case Resource::ANIMAL:     return "ANI";
-        case Resource::CHAMPIGNON: return "CHA";
-        case Resource::INSECTE:    return "INS";
-        default:                   return "???";
-    }
+    return r == Resource::AUCUNE ? "???" : getInfoRegne(r).abreviation;
 }
 
 std::string nomObjet(const Object o) {
@@ -245,11 +240,10 @@ void afficherManuscrit(std::ostream& out, const Manuscrit& manuscrit) {
 }
 
 void afficherInventaire(std::ostream& out, const Manuscrit& manuscrit) {
-    out << "Ressources : "
-        << "VEG " << manuscrit.compter(Resource::VEGETAL) << " | "
-        << "ANI " << manuscrit.compter(Resource::ANIMAL) << " | "
-        << "CHA " << manuscrit.compter(Resource::CHAMPIGNON) << " | "
-        << "INS " << manuscrit.compter(Resource::INSECTE) << '\n';
+    out << "Ressources :";
+    for (size_t i = 0; i < getRegnes().size(); ++i)
+        out << (i == 0 ? " " : " | ") << getRegnes()[i].abreviation << " " << manuscrit.compter(getRegnes()[i].regne);
+    out << '\n';
     out << "Objets     : "
         << "PLU " << manuscrit.compter(Object::PLUME) << " | "
         << "ENC " << manuscrit.compter(Object::ENCRIER) << " | "

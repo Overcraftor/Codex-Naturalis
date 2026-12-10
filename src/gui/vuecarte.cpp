@@ -1,13 +1,9 @@
 #include "vuecarte.h"
+#include "Regnes.h"
 
 static QString ResourceStr(Resource r) {
-    switch (r) {
-    case Resource::VEGETAL:    return "Vég";
-    case Resource::ANIMAL:     return "Ani";
-    case Resource::CHAMPIGNON: return "Cha";
-    case Resource::INSECTE:    return "Ins";
-    default:                   return "";
-    }
+    if (r == Resource::AUCUNE) return "";
+    return QString::fromStdString(getInfoRegne(r).abreviation);
 }
 
 static QString ObjectStr(Object o) {
@@ -70,13 +66,8 @@ void VueCarte::rafraichirAffichage() {
 
     if (const auto* cp = dynamic_cast<const CartePiochable*>(carte)) {
         typeTexte = dynamic_cast<const CarteDorure*>(carte) ? "Dorure" : "Ressource";
-        switch (cp->getRegne()) {
-        case Resource::VEGETAL:    couleur = "#a8e6cf"; break; // Vert
-        case Resource::ANIMAL:     couleur = "#a8d8ea"; break; // Bleu
-        case Resource::CHAMPIGNON: couleur = "#ffaaa5"; break; // Rouge
-        case Resource::INSECTE:    couleur = "#d4a5ff"; break; // Violet
-        default: break;
-        }
+        if (cp->getRegne() != Resource::AUCUNE)
+            couleur = QString::fromStdString(getInfoRegne(cp->getRegne()).couleur);
     }
     // 2 : Lecture de la face (recto ou verso) et des 4 coins
     const Face& face = estRecto ? carte->getRecto() : carte->getVerso();

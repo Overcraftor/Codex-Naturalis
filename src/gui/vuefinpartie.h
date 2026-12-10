@@ -6,7 +6,7 @@
 class Partie;
 
 // Écran de fin : détail des points de chaque joueur, classement et gagnant.
-// En solo, compare le score du joueur à celui de Tybor.
+// En solo, compare le score du joueur à celui des adversaires automatiques (Tybor).
 class VueFinPartie : public QDialog {
     Q_OBJECT
 public:

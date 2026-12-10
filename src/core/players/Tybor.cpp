@@ -1,4 +1,5 @@
 #include "Tybor.h"
+#include "Regnes.h"
 #include "engine/Pioche.h"
 #include "cards/Carte.h"
 #include "cards/Face.h"
@@ -6,10 +7,8 @@
 
 Tybor::Tybor(const bool modeDifficile) : Participant("Tybor") {
     // Tybor commence avec une carte ressource de chaque règne, face verso (règle du mode solo)
-    compteurRegnes[Resource::CHAMPIGNON] = 1;
-    compteurRegnes[Resource::VEGETAL] = 1;
-    compteurRegnes[Resource::ANIMAL] = 1;
-    compteurRegnes[Resource::INSECTE] = 1;
+    for (const InfoRegne& info : getRegnes())
+        compteurRegnes[info.regne] = 1;
 
     // le mode difficile donne 4 points d'avance à Tybor
     if (modeDifficile) {

@@ -3,6 +3,7 @@
 #include <fstream>
 
 #include "Types.h"
+#include "Regnes.h"
 #include "cards/Carte.h"
 #include "cards/Face.h"
 #include <nlohmann/json.hpp>
@@ -15,10 +16,8 @@ static Coin creerCoin(const PositionCoin pos, const std::string& value) {
     if (value == "INVISIBLE") return {pos, false};
     if (value == "VIDE")      return {pos, true};
 
-    if (value == "CHAMPIGNON") return {pos, true, Resource::CHAMPIGNON, std::nullopt};
-    if (value == "VEGETAL")    return {pos, true, Resource::VEGETAL, std::nullopt};
-    if (value == "ANIMAL")     return {pos, true, Resource::ANIMAL, std::nullopt};
-    if (value == "INSECTE")    return {pos, true, Resource::INSECTE, std::nullopt};
+    for (const InfoRegne& info : getRegnes())
+        if (value == info.cleJson) return {pos, true, info.regne, std::nullopt};
 
     if (value == "PLUME")     return {pos, true, std::nullopt, Object::PLUME};
     if (value == "ENCRIER")   return {pos, true, std::nullopt, Object::ENCRIER};
@@ -29,10 +28,8 @@ static Coin creerCoin(const PositionCoin pos, const std::string& value) {
 
 static Resource stringToResource(const std::string& value)
 {
-    if (value == "CHAMPIGNON") return Resource::CHAMPIGNON;
-    if (value == "VEGETAL") return Resource::VEGETAL;
-    if (value == "ANIMAL") return Resource::ANIMAL;
-    if (value == "INSECTE") return Resource::INSECTE;
+    for (const InfoRegne& info : getRegnes())
+        if (value == info.cleJson) return info.regne;
     if (value == "AUCUNE") return Resource::AUCUNE;
     throw std::invalid_argument("Ressource inconnue : " + value);
 }

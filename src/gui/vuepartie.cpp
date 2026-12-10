@@ -1,4 +1,5 @@
 #include "vuepartie.h"
+#include "Regnes.h"
 
 VuePartie::VuePartie(QWidget* parent) : QWidget(parent) {
     setWindowTitle("Codex Naturalis");
@@ -73,12 +74,11 @@ void VuePartie::gererClicCarteMain(VueCarte* vc) {
 }
 
 void VuePartie::mettreAJourCompteurs() {
-    QString texte = QString("Ressources — Champignon : %1 | Végétal : %2 | Animal : %3 | Insecte : %4   |   "
-                            "Objets — Plume : %5 | Encrier : %6 | Parchemin : %7")
-                        .arg(manuscrit.compter(Resource::CHAMPIGNON))
-                        .arg(manuscrit.compter(Resource::VEGETAL))
-                        .arg(manuscrit.compter(Resource::ANIMAL))
-                        .arg(manuscrit.compter(Resource::INSECTE))
+    QStringList ressources;
+    for (const InfoRegne& info : getRegnes())
+        ressources << QString::fromStdString(info.nom) + " : " + QString::number(manuscrit.compter(info.regne));
+    QString texte = "Ressources — " + ressources.join(" | ") +
+                    QString("   |   Objets — Plume : %1 | Encrier : %2 | Parchemin : %3")
                         .arg(manuscrit.compter(Object::PLUME))
                         .arg(manuscrit.compter(Object::ENCRIER))
                         .arg(manuscrit.compter(Object::PARCHEMIN));

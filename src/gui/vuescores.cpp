@@ -4,7 +4,7 @@
 #include <QHBoxLayout>
 #include "engine/Partie.h"
 #include "players/Joueur.h"
-#include "players/Tybor.h"
+#include "players/Participant.h"
 
 // Mêmes couleurs que dans la fenêtre de paramétrage
 static const char* couleursJoueurs[4] = {"#c0392b", "#2e6fb5", "#3f8f4a", "#d4a017"};
@@ -66,6 +66,8 @@ void VueScores::mettreAJour(const Partie& partie) {
         const bool courant = (i == partie.getIndexJoueurCourant() && partie.getPhase() != Phase::TERMINEE);
         ajouterLigne(couleursJoueurs[i], QString::fromStdString(joueur.getNom()), joueur.getScore(), courant);
     }
-    if (partie.getTybor() != nullptr)
-        ajouterLigne("#7f7f7f", "Tybor", partie.getTybor()->getScore(), false);
+    for (int i = 0; i < partie.getNbAdversaires(); ++i) {
+        const Participant& ia = partie.getAdversaire(i);
+        ajouterLigne("#7f7f7f", QString::fromStdString(ia.getNom()), ia.getScore(), false);
+    }
 }

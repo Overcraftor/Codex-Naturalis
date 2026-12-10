@@ -7,6 +7,7 @@
 #include "scoring/ScoreFinal.h"
  
 class Joueur;
+class Participant;
 class Tybor;
 class CarteDepart;
 class CartePiochable;
@@ -30,8 +31,10 @@ class Partie {
  
     // ----- Participants -----
     GameMode mode;
-    std::vector<Joueur*> joueurs;   // créés avec new, détruits dans ~Partie
-    Tybor* tybor;                   // nullptr en multijoueur
+    std::vector<Joueur*> joueurs;   // joueurs humains, créés avec new, détruits dans ~Partie
+    // Adversaires automatiques (Tybor en solo, vide en multijoueur), créés avec new, détruits dans ~Partie.
+    // Partie ne connaît que Participant : une nouvelle IA est une nouvelle classe fille de Participant.
+    std::vector<Participant*> adversaires;
  
     std::vector<const Objectif*> objectifsCommuns; 
  
@@ -53,6 +56,7 @@ class Partie {
     void passerAuJoueurSuivant();
     void calculerResultats();
     void libererTout();
+    void ajouterAdversaire(Participant* ia);
  
 public:
     // 1 nom = mode solo contre Tybor, 2 à 4 noms = multijoueur
@@ -83,7 +87,9 @@ public:
     const Joueur& getJoueur(int indexJoueur) const;
     int getIndexJoueurCourant() const { return joueurCourant; }
     const Joueur& getJoueurCourant() const;
-    const Tybor* getTybor() const { return tybor; }
+    int getNbAdversaires() const { return static_cast<int>(adversaires.size()); }
+    const Participant& getAdversaire(int index) const;
+    const Tybor* getTybor() const;   // nullptr s'il n'y a pas de Tybor (affichage propre à Tybor)
     const Pioche& getPiocheRessource() const { return piocheRessource; }
     const Pioche& getPiocheDorure() const { return piocheDorure; }
     const std::vector<const Objectif*>& getObjectifsCommuns() const { return objectifsCommuns; }

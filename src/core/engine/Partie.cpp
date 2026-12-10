@@ -18,7 +18,6 @@ Partie::Partie(const std::vector<std::string>& nomsJoueurs, bool tyborDifficile)
       piocheRessource(cartesRessources),
       piocheDorure(cartesDorures),
       mode(nomsJoueurs.size() == 1 ? GameMode::SOLO : GameMode::MULTIPLAYER),
-      tybor(nullptr),
       phase(Phase::MISE_EN_PLACE),
       joueurCourant(0),
       finDeclenchee(false),
@@ -48,11 +47,17 @@ Partie::Partie(const std::vector<std::string>& nomsJoueurs, bool tyborDifficile)
         joueurs.back()->piocherSommet(piocheDorure);
     }
 
+    // Pour une autre IA, il suffit de créer ici un objet d'une autre classe fille de Participant
     if (mode == GameMode::SOLO) {
-        tybor = new Tybor(tyborDifficile);
-        tybor->ajouterObjectif(objectifsCommuns[0]);
-        tybor->ajouterObjectif(objectifsCommuns[1]);
+        ajouterAdversaire(new Tybor(tyborDifficile));
     }
+}
+
+// Les adversaires automatiques visent les objectifs communs
+void Partie::ajouterAdversaire(Participant* ia) {
+    ia->ajouterObjectif(objectifsCommuns[0]);
+    ia->ajouterObjectif(objectifsCommuns[1]);
+    adversaires.push_back(ia);
 }
 
 Partie::~Partie() {
@@ -64,8 +69,10 @@ void Partie::libererTout() {
         delete joueur;
     }
     joueurs.clear();
-    delete tybor;
-    tybor = nullptr;
+    for (auto& ia : adversaires) {
+        delete ia;
+    }
+    adversaires.clear();
 
     GameFactory::liberer(cartesRessources);
     GameFactory::liberer(cartesDorures);
@@ -178,8 +185,8 @@ void Partie::piocherSommet(TypePioche type) {
 // ===== Fin de tour et fin de partie =====
 
 void Partie::finirTour() {
-    if (tybor != nullptr)
-        tybor->jouerTour(piocheRessource, piocheDorure);
+    for (auto& ia : adversaires)
+        ia->jouerTour(piocheRessource, piocheDorure);
     verifierDeclenchementFin();
     passerAuJoueurSuivant();
 }
@@ -189,8 +196,8 @@ void Partie::verifierDeclenchementFin() {
     bool vingtPoints = false;
     for (const auto& joueur : joueurs)
         if (joueur->getScore() >= 20) vingtPoints = true;
-    if (tybor != nullptr && tybor->getScore() >= 20)
-        vingtPoints = true;
+    for (const auto& ia : adversaires)
+        if (ia->getScore() >= 20) vingtPoints = true;
     bool piochesVides = piocheRessource.getNbReserve() == 0 && piocheDorure.getNbReserve() == 0;
     if (vingtPoints || piochesVides) {
         finDeclenchee = true;
@@ -245,6 +252,20 @@ const Joueur& Partie::getJoueur(int indexJoueur) const {
 
 const Joueur& Partie::getJoueurCourant() const {
     return getJoueur(joueurCourant);
+}
+
+const Participant& Partie::getAdversaire(int index) const {
+    if (index < 0 || index >= getNbAdversaires()) {
+        throw std::out_of_range("Index d'adversaire invalide.");
+    }
+    return *adversaires[index];
+}
+
+const Tybor* Partie::getTybor() const {
+    for (const auto& ia : adversaires)
+        if (const auto* tybor = dynamic_cast<const Tybor*>(ia))
+            return tybor;
+    return nullptr;
 }
 
 // ===== Résultats (phase TERMINEE uniquement) =====

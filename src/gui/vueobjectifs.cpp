@@ -6,26 +6,14 @@
 #include "engine/Partie.h"
 #include "players/Joueur.h"
 #include "scoring/Objectif.h"
+#include "Regnes.h"
 
-// Couleurs des règnes, les mêmes que dans VueCarte
 static QString couleurRegne(Resource r) {
-    switch (r) {
-        case Resource::VEGETAL:    return "#a8e6cf";
-        case Resource::ANIMAL:     return "#a8d8ea";
-        case Resource::CHAMPIGNON: return "#ffaaa5";
-        case Resource::INSECTE:    return "#d4a5ff";
-        default:                   return "#dddddd";
-    }
+    return r == Resource::AUCUNE ? "#dddddd" : QString::fromStdString(getInfoRegne(r).couleur);
 }
 
 static QString nomRegne(Resource r) {
-    switch (r) {
-        case Resource::VEGETAL:    return "végétal";
-        case Resource::ANIMAL:     return "animal";
-        case Resource::CHAMPIGNON: return "champignon";
-        case Resource::INSECTE:    return "insecte";
-        default:                   return "?";
-    }
+    return r == Resource::AUCUNE ? "?" : QString::fromStdString(getInfoRegne(r).nom);
 }
 
 static QString nomObjet(Object o) {
