@@ -17,6 +17,7 @@ private:
     // (pointeurs non possédés, libérés par Partie via GameFactory::liberer)
     std::vector<const CartePiochable*> cartesCollectees;
     std::map<Resource, int> compteurRegnes;
+    std::string dernierTour;   // description du dernier tour, remplie par jouerTour
 
     bool possedeRessourcesPour(const Face& recto) const;
     bool correspondAUnObjectifCommun(const CartePiochable& carte) const;
@@ -32,4 +33,5 @@ public:
 
     void jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) override;
     int calculerScoreFinal() const override;
+    std::string decrireDernierTour() const override { return dernierTour; }
 };

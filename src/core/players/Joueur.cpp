@@ -69,7 +69,7 @@ void Joueur::piocherSommet(Pioche& pioche) {
 }
 
 // Volontairement vide : le tour d'un humain est piloté pas à pas par Partie/la console (pose puis pioche).
-void Joueur::jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) {
+void Joueur::jouerTour(Pioche& /*piocheRessource*/, Pioche& /*piocheDorure*/) {
 }
 
 // Score de partie + objectifs personnels (secret) ; les objectifs communs sont ajoutés par la fonction suivante.

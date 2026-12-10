@@ -19,9 +19,8 @@ static Coin creerCoin(const PositionCoin pos, const std::string& value) {
     for (const InfoRegne& info : getRegnes())
         if (value == info.cleJson) return {pos, true, info.regne, std::nullopt};
 
-    if (value == "PLUME")     return {pos, true, std::nullopt, Object::PLUME};
-    if (value == "ENCRIER")   return {pos, true, std::nullopt, Object::ENCRIER};
-    if (value == "PARCHEMIN") return {pos, true, std::nullopt, Object::PARCHEMIN};
+    for (const InfoObjet& info : getObjets())
+        if (value == info.cleJson) return {pos, true, std::nullopt, info.objet};
 
     return {pos, false};
 }
@@ -35,9 +34,8 @@ static Resource stringToResource(const std::string& value)
 }
 
 static Object stringToObjet(const std::string& str) {
-    if (str == "PLUME") return Object::PLUME;
-    if (str == "ENCRIER") return Object::ENCRIER;
-    if (str == "PARCHEMIN") return Object::PARCHEMIN;
+    for (const InfoObjet& info : getObjets())
+        if (str == info.cleJson) return info.objet;
     throw std::invalid_argument("Objet inconnu : " + str);
 }
 

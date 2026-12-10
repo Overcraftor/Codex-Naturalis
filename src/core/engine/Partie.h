@@ -8,7 +8,6 @@
  
 class Joueur;
 class Participant;
-class Tybor;
 class CarteDepart;
 class CartePiochable;
 class Objectif;
@@ -56,11 +55,11 @@ class Partie {
     void passerAuJoueurSuivant();
     void calculerResultats();
     void libererTout();
-    void ajouterAdversaire(Participant* ia);
  
 public:
-    // 1 nom = mode solo contre Tybor, 2 à 4 noms = multijoueur
-    explicit Partie(const std::vector<std::string>& nomsJoueurs, bool tyborDifficile = false);
+    // 1 nom + un adversaire automatique = mode solo, 2 à 4 noms sans adversaire = multijoueur.
+    // L'adversaire est créé par l'interface (ex. new Tybor(difficile)) ; Partie le détruit.
+    explicit Partie(const std::vector<std::string>& nomsJoueurs, Participant* adversaire = nullptr);
     ~Partie();
  
     // Une partie possède des pointeurs : on interdit la copie
@@ -89,7 +88,6 @@ public:
     const Joueur& getJoueurCourant() const;
     int getNbAdversaires() const { return static_cast<int>(adversaires.size()); }
     const Participant& getAdversaire(int index) const;
-    const Tybor* getTybor() const;   // nullptr s'il n'y a pas de Tybor (affichage propre à Tybor)
     const Pioche& getPiocheRessource() const { return piocheRessource; }
     const Pioche& getPiocheDorure() const { return piocheDorure; }
     const std::vector<const Objectif*>& getObjectifsCommuns() const { return objectifsCommuns; }
@@ -98,5 +96,8 @@ public:
     const std::vector<ScoreFinal>& getScoresFinaux() const;
     std::vector<int> getClassement() const;   // index des joueurs, du 1er au dernier
     std::vector<int> getGagnants() const;     // plusieurs index en cas d'égalité parfaite
+    // Mode solo : l'adversaire qui a le plus de points, et si le joueur l'a battu (une égalité est une défaite)
+    const Participant& getMeilleurAdversaire() const;
+    bool isAdversaireBattu() const;
 };
  

@@ -3,12 +3,12 @@
 
 #include <array>
 
-int PointsFixes::calculer(const Manuscrit& m, const Placement& p) const {
+int PointsFixes::calculer(const Manuscrit& /*m*/, const Placement& /*p*/) const {
     return valeur;
 }
 
 // m.compter inclut déjà la carte qui vient d'être posée, comme le prévoit la règle du jeu.
-int PointsParObjet::calculer(const Manuscrit& m, const Placement& p) const {
+int PointsParObjet::calculer(const Manuscrit& m, const Placement& /*p*/) const {
     return valeur * m.compter(objetCible);
 }
 

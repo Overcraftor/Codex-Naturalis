@@ -7,12 +7,8 @@ static QString ResourceStr(Resource r) {
 }
 
 static QString ObjectStr(Object o) {
-    switch (o) {
-    case Object::PLUME:     return "Plu";
-    case Object::ENCRIER:   return "Enc";
-    case Object::PARCHEMIN: return "Par";
-    default:                return "";
-    }
+    if (o == Object::AUCUN) return "";
+    return QString::fromStdString(getInfoObjet(o).abreviation);
 }
 
 static QString CoinStr(const Coin& coin) {
@@ -26,7 +22,7 @@ static QString CoinStr(const Coin& coin) {
     return "·"; // Coin vide mais recouvrable
 }
 
-VueCarte::VueCarte(const Carte* c, bool recto, QWidget* parent): carte(c), QPushButton(parent), estRecto(recto) {
+VueCarte::VueCarte(const Carte* c, bool recto, QWidget* parent): QPushButton(parent), carte(c), estRecto(recto) {
     setFixedSize(145, 95);
     rafraichirAffichage();
 
@@ -61,14 +57,11 @@ void VueCarte::rafraichirAffichage() {
     }
 
     // 1 :Couleur et type selon le règne
-    QString couleur = "#e6d8ad"; // Beige pour CarteDepart
-    QString typeTexte = "Départ";
-
-    if (const auto* cp = dynamic_cast<const CartePiochable*>(carte)) {
-        typeTexte = dynamic_cast<const CarteDorure*>(carte) ? "Dorure" : "Ressource";
-        if (cp->getRegne() != Resource::AUCUNE)
-            couleur = QString::fromStdString(getInfoRegne(cp->getRegne()).couleur);
-    }
+    // getType() et getRegne() sont virtuelles : pas besoin de tester la classe de la carte
+    QString couleur = "#e6d8ad"; // Beige pour la carte de départ (pas de règne)
+    QString typeTexte = QString::fromStdString(carte->getType());
+    if (carte->getRegne() != Resource::AUCUNE)
+        couleur = QString::fromStdString(getInfoRegne(carte->getRegne()).couleur);
     // 2 : Lecture de la face (recto ou verso) et des 4 coins
     const Face& face = estRecto ? carte->getRecto() : carte->getVerso();
     QString hg = CoinStr(face.getCoin(PositionCoin::HG));

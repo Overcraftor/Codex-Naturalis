@@ -19,6 +19,10 @@ protected:
 public:
     virtual ~Participant() = default;
 
+    // classe de base polymorphe manipulée par pointeur : pas de copie
+    Participant(const Participant&) = delete;
+    Participant& operator=(const Participant&) = delete;
+
     // getters
     const std::string& getNom() const { return nom; }
     unsigned int getScore() const { return score; }
@@ -31,6 +35,10 @@ public:
     virtual void jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) = 0;
 
     virtual int calculerScoreFinal() const = 0;
+
+    // Ce qu'a fait le participant à son dernier tour, pour l'afficher sans connaître sa classe.
+    // Vide par défaut (un joueur humain voit lui-même ce qu'il fait).
+    virtual std::string decrireDernierTour() const { return ""; }
 };
 
 

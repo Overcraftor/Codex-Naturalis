@@ -4,7 +4,7 @@
 #include <vector>
 #include "Types.h"
 
-// Toutes les informations sur un règne, rassemblées à un seul endroit.
+// Toutes les informations sur un règne (et plus bas sur un objet), rassemblées à un seul endroit.
 // Pour ajouter un règne (par exemple un règne aquatique dans une extension) :
 // ajouter la valeur dans l'enum Resource (Types.h) et une ligne dans Regnes.cpp.
 struct InfoRegne {
@@ -20,3 +20,16 @@ const std::vector<InfoRegne>& getRegnes();
 
 // Informations d'un règne ; lève std::invalid_argument pour Resource::AUCUNE
 const InfoRegne& getInfoRegne(Resource regne);
+
+// Même principe pour les objets (plume, encrier, parchemin)
+struct InfoObjet {
+    Object objet;
+    std::string cleJson;      // ex. "PLUME"
+    std::string nom;          // ex. "plume"
+    std::string abreviation;  // ex. "PLU"
+};
+
+const std::vector<InfoObjet>& getObjets();
+
+// lève std::invalid_argument pour Object::AUCUN
+const InfoObjet& getInfoObjet(Object objet);

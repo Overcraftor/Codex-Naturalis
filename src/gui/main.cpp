@@ -1,8 +1,8 @@
 #include <QApplication>
-#include <memory>
 #include "vuepartie.h"
 #include "vueparametres.h"
 #include "engine/Partie.h"
+#include "players/Tybor.h"
 
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
@@ -12,14 +12,15 @@ int main(int argc, char *argv[]) {
     if (parametres.exec() != QDialog::Accepted)
         return 0;
 
-    std::unique_ptr<Partie> partieEnCours;
-    if (parametres.isReprise()) {
-        // TODO : charger la partie sauvegardée
-    } else {
-        partieEnCours = std::make_unique<Partie>(parametres.getNoms(), parametres.isTyborDifficile());
-    }
+    // TODO (sauvegarde) : si parametres.isReprise(), charger la partie sauvegardée
 
-    // TODO : donner partieEnCours à VuePartie quand elle sera branchée sur Partie
+    // L'interface choisit l'adversaire du mode solo : pour une autre IA, changer seulement cette ligne
+    Participant* adversaire = nullptr;
+    if (parametres.getNoms().size() == 1)
+        adversaire = new Tybor(parametres.isTyborDifficile());
+    Partie partieEnCours(parametres.getNoms(), adversaire);   // Partie détruira l'adversaire
+
+    // TODO : donner partieEnCours (par référence) à VuePartie quand elle sera branchée sur Partie
     VuePartie partie;
     partie.show();
 

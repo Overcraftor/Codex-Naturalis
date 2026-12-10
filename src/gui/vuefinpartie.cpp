@@ -97,13 +97,9 @@ VueFinPartie::VueFinPartie(const Partie& partie, QWidget* parent) : QDialog(pare
     // ----- Phrase de résultat (même logique que la console) -----
     QString resultat;
     if (solo) {
-        // le joueur gagne s'il bat chacun des adversaires
-        const Participant* meilleur = &partie.getAdversaire(0);
-        for (int i = 1; i < partie.getNbAdversaires(); ++i)
-            if (partie.getAdversaire(i).calculerScoreFinal() > meilleur->calculerScoreFinal())
-                meilleur = &partie.getAdversaire(i);
-        const QString nomIa = QString::fromStdString(meilleur->getNom());
-        if (scores.front().total() > meilleur->calculerScoreFinal())
+        // le gagnant du mode solo est calculé par Partie
+        const QString nomIa = QString::fromStdString(partie.getMeilleurAdversaire().getNom());
+        if (partie.isAdversaireBattu())
             resultat = "Bravo " + QString::fromStdString(partie.getJoueur(0).getNom()) + ", vous avez battu " + nomIa + " !";
         else
             resultat = nomIa + " remporte la partie.";

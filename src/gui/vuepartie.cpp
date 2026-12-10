@@ -77,10 +77,9 @@ void VuePartie::mettreAJourCompteurs() {
     QStringList ressources;
     for (const InfoRegne& info : getRegnes())
         ressources << QString::fromStdString(info.nom) + " : " + QString::number(manuscrit.compter(info.regne));
-    QString texte = "Ressources — " + ressources.join(" | ") +
-                    QString("   |   Objets — Plume : %1 | Encrier : %2 | Parchemin : %3")
-                        .arg(manuscrit.compter(Object::PLUME))
-                        .arg(manuscrit.compter(Object::ENCRIER))
-                        .arg(manuscrit.compter(Object::PARCHEMIN));
+    QStringList objets;
+    for (const InfoObjet& info : getObjets())
+        objets << QString::fromStdString(info.nom) + " : " + QString::number(manuscrit.compter(info.objet));
+    QString texte = "Ressources — " + ressources.join(" | ") + "   |   Objets — " + objets.join(" | ");
     lblRessources->setText(texte);
 }

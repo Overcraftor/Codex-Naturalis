@@ -63,6 +63,7 @@ void Tybor::resoudreColonne(size_t indexColonne, Pioche& piocheRessource, Pioche
             if (ptsDor > 0) {
                 ajouterPoints(static_cast<unsigned int>(ptsDor));
             }
+            dernierTour += "  Il a joue une dorure et marque " + std::to_string(ptsDor) + " points.\n";
             return;
         }
 
@@ -72,6 +73,8 @@ void Tybor::resoudreColonne(size_t indexColonne, Pioche& piocheRessource, Pioche
             cartesCollectees.push_back(prise);
             if (prise->getRegne() != Resource::AUCUNE) {
                 compteurRegnes[prise->getRegne()]++;
+                dernierTour += "  Il a pris une dorure " + getInfoRegne(prise->getRegne()).abreviation
+                               + " et l'a posee face cachee.\n";
             }
             return;
         }
@@ -83,14 +86,25 @@ void Tybor::resoudreColonne(size_t indexColonne, Pioche& piocheRessource, Pioche
         cartesCollectees.push_back(prise);
         if (prise->getRegne() != Resource::AUCUNE) {
             compteurRegnes[prise->getRegne()]++;
+            dernierTour += "  Il a pris une carte ressource " + getInfoRegne(prise->getRegne()).abreviation
+                           + " et l'a posee face cachee.\n";
         }
     }
 }
 
 // Un tour de Tybor traite les deux premières colonnes de cartes visibles.
 void Tybor::jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) {
+    dernierTour.clear();
     resoudreColonne(0, piocheRessource, piocheDorure);
     resoudreColonne(1, piocheRessource, piocheDorure);
+    if (dernierTour.empty())
+        dernierTour = "  Il n'a rien pu prendre.\n";
+
+    dernierTour += "  Il a maintenant " + std::to_string(score) + " points. Ses ressources :";
+    for (size_t i = 0; i < getRegnes().size(); ++i)
+        dernierTour += (i == 0 ? " " : " | ") + getRegnes()[i].abreviation + " "
+                       + std::to_string(getNbCartesRegne(getRegnes()[i].regne));
+    dernierTour += "\n";
 }
 
 // Pas de manuscrit, donc pas d'évaluation d'objectifs : son score est simplement ses points accumulés.

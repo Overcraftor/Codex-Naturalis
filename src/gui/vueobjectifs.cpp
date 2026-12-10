@@ -16,14 +16,6 @@ static QString nomRegne(Resource r) {
     return r == Resource::AUCUNE ? "?" : QString::fromStdString(getInfoRegne(r).nom);
 }
 
-static QString nomObjet(Object o) {
-    switch (o) {
-        case Object::PLUME:     return "plume";
-        case Object::ENCRIER:   return "encrier";
-        case Object::PARCHEMIN: return "parchemin";
-        default:                return "?";
-    }
-}
 
 VueObjectifs::VueObjectifs(QWidget* parent) : QWidget(parent) {
     setObjectName("vueObjectifs");
@@ -70,17 +62,9 @@ QWidget* VueObjectifs::creerVueObjectif(const Objectif& objectif, QWidget* paren
     points->setFixedWidth(48);
     layout->addWidget(points);
 
-    if (const auto* ressources = dynamic_cast<const ObjectifRessources*>(&objectif)) {
-        QLabel* texte = new QLabel(QString("par lot de %1 %2").arg(ressources->getQuantite())
-                                   .arg(nomRegne(ressources->getRessource())), cadre);
-        layout->addWidget(texte);
-    } else if (const auto* objets = dynamic_cast<const ObjectifObjets*>(&objectif)) {
-        QStringList noms;
-        for (Object o : objets->getObjets())
-            noms << nomObjet(o);
-        const QString debut = objets->getObjets().size() == 2 ? "par paire : " : "par lot : ";
-        layout->addWidget(new QLabel(debut + noms.join(", "), cadre));
-    } else if (const auto* motif = dynamic_cast<const ObjectifMotif*>(&objectif)) {
+    // Les motifs sont dessinés avec des carrés de couleur. Tous les autres objectifs (y compris
+    // ceux d'une future extension) sont décrits par leur toString(), sans connaître leur classe.
+    if (const auto* motif = dynamic_cast<const ObjectifMotif*>(&objectif)) {
         // Le motif est dessiné avec des petits carrés de la couleur du règne (y vers le haut)
         const auto& positions = motif->getPositions();
         const auto& regnes = motif->getRegnes();
@@ -102,6 +86,8 @@ QWidget* VueObjectifs::creerVueObjectif(const Objectif& objectif, QWidget* paren
         }
         layout->addWidget(new QLabel("par motif :", cadre));
         layout->addWidget(dessin);
+    } else {
+        layout->addWidget(new QLabel(QString::fromStdString(objectif.toString()), cadre));
     }
     layout->addStretch();
     return cadre;

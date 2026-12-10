@@ -153,49 +153,12 @@ void afficherEtat(std::ostream& out, const Partie& partie) {
     Affichage::afficherRappel(out);
 }
 
-// Photo de Tybor prise avant une action du joueur, pour décrire ensuite ce qui a changé.
-struct EtatTybor {
-    size_t nbCartes = 0;
-    unsigned int score = 0;
-};
-
-EtatTybor etatTybor(const Partie& partie) {
-    EtatTybor etat;
-    if (partie.getTybor() != nullptr) {
-        etat.nbCartes = partie.getTybor()->getCartesCollectees().size();
-        etat.score = partie.getTybor()->getScore();
+// Après la fin d'un tour, chaque adversaire automatique décrit ce qu'il a fait (méthode virtuelle de Participant).
+void afficherTourAdversaires(std::ostream& out, const Partie& partie) {
+    for (int i = 0; i < partie.getNbAdversaires(); ++i) {
+        const Participant& ia = partie.getAdversaire(i);
+        out << '\n' << ia.getNom() << " a joue :\n" << ia.decrireDernierTour();
     }
-    return etat;
-}
-
-// "toujours" : afficher même sans changement (Tybor a forcément eu son tour). Ne fait rien en multijoueur.
-void afficherTourTybor(std::ostream& out, const Partie& partie, const EtatTybor& avant, const bool toujours) {
-    const auto* tybor = partie.getTybor();
-    if (tybor == nullptr)
-        return;
-
-    const auto& cartes = tybor->getCartesCollectees();
-    const bool aPris = cartes.size() > avant.nbCartes;
-    const bool aMarque = tybor->getScore() > avant.score;
-    if (!toujours && !aPris && !aMarque)
-        return;
-
-    out << "\nTybor a joue :\n";
-    for (size_t i = avant.nbCartes; i < cartes.size(); ++i) {
-        const bool dorure = dynamic_cast<const CarteDorure*>(cartes[i]) != nullptr;
-        out << "  Il a pris " << (dorure ? "une dorure " : "une carte ressource ") << abreviationRegne(cartes[i]->getRegne())
-            << " et l'a posee face cachee.\n";
-    }
-    // seul le total est connu : Tybor peut avoir joué une ou deux dorures dans le même tour
-    if (aMarque)
-        out << "  Il a marque " << tybor->getScore() - avant.score << " points en jouant des dorures.\n";
-    if (!aPris && !aMarque)
-        out << "  Il n'a rien pu prendre.\n";
-
-    out << "  Tybor a maintenant " << tybor->getScore() << " points. Ses ressources :";
-    for (size_t i = 0; i < getRegnes().size(); ++i)
-        out << (i == 0 ? " " : " | ") << getRegnes()[i].abreviation << " " << tybor->getNbCartesRegne(getRegnes()[i].regne);
-    out << '\n';
 }
 
 // Phase de pose : si la combinaison carte/face n'a aucun emplacement valide, on ne fait rien et la phase
@@ -225,11 +188,11 @@ void jouerPose(std::istream& in, std::ostream& out, Partie& partie) {
                                  static_cast<int>(emplacements.size()));
     const auto [x, y] = emplacements[static_cast<size_t>(choix - 1)];
 
-    const EtatTybor avant = etatTybor(partie);
     try {
         partie.poser(carte - 1, recto, x, y);
-        // Tybor ne joue ici que si les pioches sont vides
-        afficherTourTybor(out, partie, avant, false);
+        // Si les pioches sont vides, le tour se termine sans pioche : les adversaires ont joué
+        if (partie.getPhase() != Phase::PIOCHE)
+            afficherTourAdversaires(out, partie);
     } catch (const std::exception& erreur) {
         out << "Impossible de poser la carte : " << erreur.what() << '\n';
     }
@@ -266,13 +229,12 @@ void jouerPioche(std::istream& in, std::ostream& out, Partie& partie) {
     const int numero = lireEntier(in, out, "Votre choix (1 a " + std::to_string(choix.size()) + ") ?", 1, static_cast<int>(choix.size()));
     const Choix& retenu = choix[static_cast<size_t>(numero - 1)];
 
-    const EtatTybor avant = etatTybor(partie);
     try {
         if (retenu.sommet)
             partie.piocherSommet(retenu.type);
         else
             partie.piocherVisible(retenu.type, retenu.index);
-        afficherTourTybor(out, partie, avant, true);
+        afficherTourAdversaires(out, partie);
     } catch (const std::exception& erreur) {
         out << "Impossible de piocher : " << erreur.what() << '\n';
     }
@@ -325,7 +287,7 @@ void miseEnPlace(std::istream& in, std::ostream& out, Partie& partie) {
 }
 
 // Départage (calculé par Partie) : plus de points d'objectifs en cas d'égalité, sinon victoire partagée.
-// En solo, une égalité avec Tybor est comptée comme une défaite.
+// En solo, une égalité avec l'adversaire est comptée comme une défaite (voir Partie::isAdversaireBattu).
 void afficherResultats(std::ostream& out, const Partie& partie) {
     out << "\n\nLa partie est terminee !\n\n";
 
@@ -336,20 +298,16 @@ void afficherResultats(std::ostream& out, const Partie& partie) {
             << " pts d'objectifs = " << score.total() << " pts\n";
     }
 
-    // Mode solo : le joueur gagne s'il bat chacun des adversaires automatiques
+    // Mode solo : le gagnant est calculé par Partie
     if (partie.getNbAdversaires() > 0) {
-        const Participant* meilleur = nullptr;
-        for (int i = 0; i < partie.getNbAdversaires(); ++i) {
-            const Participant& ia = partie.getAdversaire(i);
-            out << ia.getNom() << " : " << ia.calculerScoreFinal() << " pts\n";
-            if (meilleur == nullptr || ia.calculerScoreFinal() > meilleur->calculerScoreFinal())
-                meilleur = &ia;
-        }
+        for (int i = 0; i < partie.getNbAdversaires(); ++i)
+            out << partie.getAdversaire(i).getNom() << " : " << partie.getAdversaire(i).calculerScoreFinal() << " pts\n";
         out << '\n';
-        if (scores.front().total() > meilleur->calculerScoreFinal())
-            out << "Bravo " << partie.getJoueur(0).getNom() << ", vous avez battu " << meilleur->getNom() << " !\n";
+        const std::string nomIa = partie.getMeilleurAdversaire().getNom();
+        if (partie.isAdversaireBattu())
+            out << "Bravo " << partie.getJoueur(0).getNom() << ", vous avez battu " << nomIa << " !\n";
         else
-            out << meilleur->getNom() << " remporte la partie.\n";
+            out << nomIa << " remporte la partie.\n";
         return;
     }
 
@@ -380,7 +338,11 @@ void lancer(std::istream& in, std::ostream& out) {
         bool tyborDifficile = false;
         const std::vector<std::string> noms = saisirJoueurs(in, out, tyborDifficile);
 
-        Partie partie(noms, tyborDifficile);
+        // L'interface choisit l'adversaire du mode solo : pour une autre IA, changer seulement cette ligne
+        Participant* adversaire = nullptr;
+        if (noms.size() == 1)
+            adversaire = new Tybor(tyborDifficile);
+        Partie partie(noms, adversaire);   // Partie détruira l'adversaire
         out << '\n';
         Affichage::afficherLegende(out);
         miseEnPlace(in, out, partie);

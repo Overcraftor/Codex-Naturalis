@@ -1,7 +1,6 @@
 #include "engine/Partie.h"
 #include "engine/GameFactory.h"
 #include "players/Joueur.h"
-#include "players/Tybor.h"
 #include "cards/Carte.h"
 #include "scoring/Objectif.h"
 #include <algorithm> // std::shuffle
@@ -10,22 +9,31 @@
 
 // ===== Construction / destruction =====
 
-Partie::Partie(const std::vector<std::string>& nomsJoueurs, bool tyborDifficile)
+Partie::Partie(const std::vector<std::string>& nomsJoueurs, Participant* adversaire)
     : cartesRessources(GameFactory::genererCartesRessources()),
       cartesDorures(GameFactory::genererCartesDorures()),
       cartesDepart(GameFactory::genererCartesDepart()),
       objectifs(GameFactory::genererObjectifs()),
       piocheRessource(cartesRessources),
       piocheDorure(cartesDorures),
-      mode(nomsJoueurs.size() == 1 ? GameMode::SOLO : GameMode::MULTIPLAYER),
+      mode(adversaire != nullptr ? GameMode::SOLO : GameMode::MULTIPLAYER),
       phase(Phase::MISE_EN_PLACE),
       joueurCourant(0),
       finDeclenchee(false),
       toursDeTableRestants(0)
 {
+    // On garde l'adversaire tout de suite : libererTout() le détruira si une exception est levée
+    if (adversaire != nullptr) {
+        adversaires.push_back(adversaire);
+    }
+
     if (nomsJoueurs.empty() || nomsJoueurs.size() > 4) {
         libererTout(); // le destructeur ne sera pas appelé si le constructeur lève une exception
         throw std::invalid_argument("Il faut entre 1 et 4 joueurs.");
+    }
+    if ((nomsJoueurs.size() == 1) != (adversaire != nullptr)) {
+        libererTout();
+        throw std::invalid_argument("Un adversaire automatique en solo (1 joueur), aucun en multijoueur.");
     }
 
     std::random_device rd; // mélanger les cartes de départ et les objectifs
@@ -35,6 +43,12 @@ Partie::Partie(const std::vector<std::string>& nomsJoueurs, bool tyborDifficile)
 
     objectifsCommuns.push_back(objectifs[0]);
     objectifsCommuns.push_back(objectifs[1]);
+
+    // Les adversaires automatiques visent les objectifs communs
+    for (auto& ia : adversaires) {
+        ia->ajouterObjectif(objectifsCommuns[0]);
+        ia->ajouterObjectif(objectifsCommuns[1]);
+    }
 
     for (const auto& nom : nomsJoueurs) {
         if (nom.empty()) {
@@ -46,18 +60,6 @@ Partie::Partie(const std::vector<std::string>& nomsJoueurs, bool tyborDifficile)
         joueurs.back()->piocherSommet(piocheRessource);
         joueurs.back()->piocherSommet(piocheDorure);
     }
-
-    // Pour une autre IA, il suffit de créer ici un objet d'une autre classe fille de Participant
-    if (mode == GameMode::SOLO) {
-        ajouterAdversaire(new Tybor(tyborDifficile));
-    }
-}
-
-// Les adversaires automatiques visent les objectifs communs
-void Partie::ajouterAdversaire(Participant* ia) {
-    ia->ajouterObjectif(objectifsCommuns[0]);
-    ia->ajouterObjectif(objectifsCommuns[1]);
-    adversaires.push_back(ia);
 }
 
 Partie::~Partie() {
@@ -261,12 +263,6 @@ const Participant& Partie::getAdversaire(int index) const {
     return *adversaires[index];
 }
 
-const Tybor* Partie::getTybor() const {
-    for (const auto& ia : adversaires)
-        if (const auto* tybor = dynamic_cast<const Tybor*>(ia))
-            return tybor;
-    return nullptr;
-}
 
 // ===== Résultats (phase TERMINEE uniquement) =====
 
@@ -305,4 +301,22 @@ std::vector<int> Partie::getGagnants() const {
         gagnants.push_back(static_cast<int>(index));
     }
     return gagnants;
+}
+
+// ===== Mode solo =====
+
+const Participant& Partie::getMeilleurAdversaire() const {
+    verifierPhase(Phase::TERMINEE);
+    if (adversaires.empty()) {
+        throw std::logic_error("Pas d'adversaire automatique dans cette partie.");
+    }
+    const Participant* meilleur = adversaires[0];
+    for (const auto& ia : adversaires)
+        if (ia->calculerScoreFinal() > meilleur->calculerScoreFinal())
+            meilleur = ia;
+    return *meilleur;
+}
+
+bool Partie::isAdversaireBattu() const {
+    return scoresFinaux[0].total() > getMeilleurAdversaire().calculerScoreFinal();
 }

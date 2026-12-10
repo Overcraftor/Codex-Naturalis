@@ -28,12 +28,7 @@ std::string nomRessource(const Resource r) {
 }
 
 std::string nomObjet(const Object o) {
-    switch (o) {
-        case Object::PLUME:     return "PLU";
-        case Object::ENCRIER:   return "ENC";
-        case Object::PARCHEMIN: return "PAR";
-        default:                return "???";
-    }
+    return o == Object::AUCUN ? "???" : getInfoObjet(o).abreviation;
 }
 
 // Complète avec des espaces jusqu'à la largeur n (ne tronque jamais).
@@ -56,16 +51,13 @@ std::string texteCoin(const Coin& coin) {
     return "...";
 }
 
+// getType() et getRegne() sont virtuelles : pas besoin de connaître la classe de la carte
 std::string typeCarte(const Carte& carte) {
-    if (dynamic_cast<const CarteDorure*>(&carte)) return "Dorure";
-    if (dynamic_cast<const CarteRessource*>(&carte)) return "Ressource";
-    return "Depart";
+    return carte.getType();
 }
 
 std::string regneCarte(const Carte& carte) {
-    if (const auto* piochable = dynamic_cast<const CartePiochable*>(&carte))
-        return nomRessource(piochable->getRegne());
-    return "";
+    return carte.getRegne() == Resource::AUCUNE ? "" : nomRessource(carte.getRegne());
 }
 
 std::string listeRessources(const std::vector<Resource>& ressources) {
@@ -244,50 +236,15 @@ void afficherInventaire(std::ostream& out, const Manuscrit& manuscrit) {
     for (size_t i = 0; i < getRegnes().size(); ++i)
         out << (i == 0 ? " " : " | ") << getRegnes()[i].abreviation << " " << manuscrit.compter(getRegnes()[i].regne);
     out << '\n';
-    out << "Objets     : "
-        << "PLU " << manuscrit.compter(Object::PLUME) << " | "
-        << "ENC " << manuscrit.compter(Object::ENCRIER) << " | "
-        << "PAR " << manuscrit.compter(Object::PARCHEMIN) << '\n';
+    out << "Objets     :";
+    for (size_t i = 0; i < getObjets().size(); ++i)
+        out << (i == 0 ? " " : " | ") << getObjets()[i].abreviation << " " << manuscrit.compter(getObjets()[i].objet);
+    out << '\n';
 }
 
+// Chaque objectif se décrit lui-même (Objectif::afficher appelle toString, redéfinie par chaque type)
 void afficherObjectif(std::ostream& out, const Objectif& objectif) {
-    const std::string points = std::to_string(objectif.getPoints()) + " pts";
-
-    if (const auto* ressources = dynamic_cast<const ObjectifRessources*>(&objectif)) {
-        out << points << " par lot de " << ressources->getQuantite() << " " << nomRessource(ressources->getRessource())
-            << " visibles\n";
-    } else if (const auto* objets = dynamic_cast<const ObjectifObjets*>(&objectif)) {
-        const bool paire = objets->getObjets().size() == 2;
-        out << points << (paire ? " par paire d'objets :" : " par lot d'objets differents :");
-        for (const Object o : objets->getObjets())
-            out << " " << nomObjet(o);
-        out << '\n';
-    } else if (const auto* motif = dynamic_cast<const ObjectifMotif*>(&objectif)) {
-        // le motif est dessiné de haut en bas (y décroissant) pour respecter le repère du manuscrit
-        out << points << " par motif (x vers la droite, y vers le haut) :\n";
-        const auto& positions = motif->getPositions();
-        const auto& regnes = motif->getRegnes();
-        int minX = positions.front().first;
-        int maxY = positions.front().second;
-        int minY = maxY;
-        for (const auto& [x, y] : positions) {
-            minX = std::min(minX, x);
-            maxY = std::max(maxY, y);
-            minY = std::min(minY, y);
-        }
-        for (int y = maxY; y >= minY; --y) {
-            std::string ligne;
-            bool vide = true;
-            for (size_t i = 0; i < positions.size(); ++i) {
-                if (positions[i].second != y) continue;
-                const size_t colonne = static_cast<size_t>(positions[i].first - minX) * 4;
-                if (ligne.size() < colonne + 3) ligne.resize(colonne + 3, ' ');
-                ligne.replace(colonne, 3, nomRessource(regnes[i]));
-                vide = false;
-            }
-            if (!vide) out << "      " << ligne << '\n';
-        }
-    }
+    objectif.afficher(out);
 }
 
 void afficherLegende(std::ostream& out) {

@@ -1,10 +1,12 @@
 #include "Objectif.h"
 
+#include <algorithm>
 #include <limits>
 #include <set>
 
 #include "board/Manuscrit.h"
 #include "cards/Carte.h"
+#include "Regnes.h"
 
 int ObjectifRessources::evaluer(const Manuscrit& m) const {
     const int totalResource = m.compter(ressource);
@@ -82,9 +84,8 @@ int ObjectifMotif::evaluer(const Manuscrit& m) const {
             }
 
             // bon regne ?
-            const CartePiochable* carteP = dynamic_cast<const CartePiochable*>(it->second.carte);
-
-            if (carteP == nullptr || carteP->getRegne() != regnesCibles[i]) {
+            // getRegne() est virtuelle : la carte de départ renvoie AUCUNE
+            if (it->second.carte->getRegne() != regnesCibles[i]) {
                 motifValide = false;
                 break;
             }
@@ -119,4 +120,47 @@ bool ObjectifMotif::favorise(const CartePiochable& carte) const
     }
 
     return carte.getRegne() == regneDominant;
+}
+
+
+// ===== Descriptions (toString) =====
+
+void Objectif::afficher(std::ostream& f) const {
+    f << points << " pts " << toString() << '\n';
+}
+
+std::string ObjectifRessources::toString() const {
+    return "par lot de " + std::to_string(quantite) + " " + getInfoRegne(ressource).abreviation + " visibles";
+}
+
+std::string ObjectifObjets::toString() const {
+    std::string texte = (objets.size() == 2) ? "par paire d'objets :" : "par lot d'objets differents :";
+    for (const Object o : objets)
+        texte += " " + getInfoObjet(o).abreviation;
+    return texte;
+}
+
+// Le motif est dessiné de haut en bas (y décroissant) pour respecter le repère du manuscrit
+std::string ObjectifMotif::toString() const {
+    std::string texte = "par motif (x vers la droite, y vers le haut) :";
+    int minX = offsets.front().first;
+    int maxY = offsets.front().second;
+    int minY = maxY;
+    for (const auto& position : offsets) {
+        minX = std::min(minX, position.first);
+        maxY = std::max(maxY, position.second);
+        minY = std::min(minY, position.second);
+    }
+    for (int y = maxY; y >= minY; --y) {
+        std::string ligne;
+        for (size_t i = 0; i < offsets.size(); ++i) {
+            if (offsets[i].second != y) continue;
+            const size_t colonne = static_cast<size_t>(offsets[i].first - minX) * 4;
+            if (ligne.size() < colonne + 3) ligne.resize(colonne + 3, ' ');
+            ligne.replace(colonne, 3, getInfoRegne(regnesCibles[i]).abreviation);
+        }
+        if (!ligne.empty())
+            texte += "\n      " + ligne;
+    }
+    return texte;
 }
