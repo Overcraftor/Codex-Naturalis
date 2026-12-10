@@ -63,7 +63,7 @@ void Tybor::resoudreColonne(size_t indexColonne, Pioche& piocheRessource, Pioche
             if (ptsDor > 0) {
                 ajouterPoints(static_cast<unsigned int>(ptsDor));
             }
-            dernierTour += "  Il a joue une dorure et marque " + std::to_string(ptsDor) + " points.\n";
+            dernierTour += "  Il a joue une dorure et marque " + std::to_string(ptsDor) + (ptsDor > 1 ? " points.\n" : " point.\n");
             return;
         }
 
@@ -100,7 +100,7 @@ void Tybor::jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) {
     if (dernierTour.empty())
         dernierTour = "  Il n'a rien pu prendre.\n";
 
-    dernierTour += "  Il a maintenant " + std::to_string(score) + " points. Ses ressources :";
+    dernierTour += "  Il a maintenant " + std::to_string(score) + (score > 1 ? " points." : " point.") + " Ses ressources :";
     for (size_t i = 0; i < getRegnes().size(); ++i)
         dernierTour += (i == 0 ? " " : " | ") + getRegnes()[i].abreviation + " "
                        + std::to_string(getNbCartesRegne(getRegnes()[i].regne));
