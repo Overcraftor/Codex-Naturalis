@@ -30,6 +30,9 @@ cmake --build build
 ```
 
 **Pour lancer le jeu :**
+
+Vous devez vous assurer que le dossier `assets` se situe bien dans le dossier actuel de votre terminal !
+
 * Mode Console : `./build/src/console/Codex_Console`
 * Mode Graphique : `./build/src/gui/Codex_GUI`
 
