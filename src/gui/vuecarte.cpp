@@ -1,5 +1,6 @@
 #include "vuecarte.h"
 #include "Regnes.h"
+#include "cards/Face.h"
 
 static QString ResourceStr(Resource r) {
     if (r == Resource::AUCUNE) return "";
@@ -77,6 +78,21 @@ void VueCarte::rafraichirAffichage() {
         }
     }
     QString milieu = centre.isEmpty() ? typeTexte : centre.join(",");
+
+    int pts = face.getValeurPoints();
+    if (pts > 0) {
+        milieu += QString(" (%1 pts)").arg(pts);
+    }
+
+    if (!face.getCout().empty()) {
+        QStringList couts;
+        for (Resource res : face.getCout()) {
+            couts << ResourceStr(res);
+        }
+        milieu += "\nCoût : " + couts.join(" ");
+    }
+
+    // 4 : Affichage sur 3 lignes et bordure de sélection
 
     // 4 : Affichage sur 3 lignes et bordure de sélection
     QString texte = QString("[%1]      [%2]\n%3\n[%4]      [%5]")

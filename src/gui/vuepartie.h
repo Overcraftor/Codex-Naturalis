@@ -13,22 +13,20 @@
 #include <vector>
 
 #include "vuecarte.h"
-#include "engine/GameFactory.h"
-#include "engine/Pioche.h"
-#include "board/Manuscrit.h"
+#include "engine/Partie.h"
+#include "vuescores.h"
+#include "vueobjectifs.h"
 
 class VuePartie : public QWidget {
     Q_OBJECT
 public:
-    explicit VuePartie(QWidget* parent = nullptr);
+    explicit VuePartie(Partie& partie, QWidget* parent = nullptr);
 
 private:
+    Partie& partie;
 
-    std::vector<const CartePiochable*> poolRessources;
-    std::vector<const CartePiochable*> poolDorures;
-    PiocheRessource* piocheRessource = nullptr;
-    PiocheDorure* piocheDorure = nullptr;
-    Manuscrit manuscrit;
+    VueScores* vueScores;
+    VueObjectifs* vueObjectifs;
 
     int indexCarteSelectionnee = 0;
 
@@ -38,15 +36,31 @@ private:
     QWidget* conteneurGrille;
     QGridLayout* layoutGrille;
 
-    std::vector<VueCarte*> cartesMain; // Les 3 cartes de la main du joueur
+    std::vector<VueCarte*> cartesMain;
     QPushButton* btnRetourner;
     QPushButton* btnQuitter;
 
+    QHBoxLayout* layoutMain;
+    VueCarte* sommetRessource;
+    VueCarte* sommetDorure;
+    VueCarte* visiblesRessource[2];
+    VueCarte* visiblesDorure[2];
+
     void selectionnerCarteMain(int index);
     void mettreAJourCompteurs();
+    void rafraichirPlateau();
+
+    void rafraichirMain();
+    void rafraichirPioches();
+    void rafraichirTout();
+
+    void executerMiseEnPlace();
 
 private slots:
     void gererClicCarteMain(VueCarte* vc);
+    void gererClicCasePlateau(int x, int y);
+    void gererPiocheVisible(TypePioche type, int index);
+    void gererPiocheSommet(TypePioche type);
 };
 
 #endif // VUEPARTIE_H

@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include <QVBoxLayout>
+#include <QLabel>
 
 class Partie;
 
@@ -18,6 +19,9 @@ public:
 
 private:
     QVBoxLayout* layoutLignes;
+
+    QVBoxLayout* layoutPrincipal;
+    QLabel* lblPioches;
 
     void viderLignes();
     void ajouterLigne(const QString& couleur, const QString& nom, unsigned int score, bool courant);

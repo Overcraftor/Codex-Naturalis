@@ -21,7 +21,7 @@ int main(int argc, char *argv[]) {
     Partie partieEnCours(parametres.getNoms(), adversaire);   // Partie détruira l'adversaire
 
     // TODO : donner partieEnCours (par référence) à VuePartie quand elle sera branchée sur Partie
-    VuePartie partie;
+    VuePartie partie(partieEnCours);
     partie.show();
 
     return app.exec();

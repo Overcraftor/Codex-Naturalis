@@ -22,7 +22,13 @@ VueScores::VueScores(QWidget* parent) : QWidget(parent) {
 
     layoutLignes = new QVBoxLayout();
     layout->addLayout(layoutLignes);
+
+    lblPioches = new QLabel(this);
+    layout->addWidget(lblPioches);
+
     layout->addStretch();
+
+
 }
 
 void VueScores::viderLignes() {
@@ -70,4 +76,9 @@ void VueScores::mettreAJour(const Partie& partie) {
         const Participant& ia = partie.getAdversaire(i);
         ajouterLigne("#7f7f7f", QString::fromStdString(ia.getNom()), ia.getScore(), false);
     }
+
+    int nbRes = partie.getPiocheRessource().getNbReserve();
+    int nbDor = partie.getPiocheDorure().getNbReserve();
+    lblPioches->setText(QString("Nombre de cartes restantes :\nRessources : %1 \nDorures : %2").arg(nbRes).arg(nbDor));
+
 }
