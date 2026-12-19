@@ -35,6 +35,12 @@ public:
     void jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) override;
     int calculerScoreFinal() const override;
 
+    // Sauvegarde / chargement (le manuscrit est restauré à part, en reposant les cartes)
+    std::vector<const CartePiochable*> getCartes() const override { return main; }
+    void restaurer(unsigned int nouveauScore,
+                   const std::vector<const Objectif*>& nouveauxObjectifs,
+                   const std::vector<const CartePiochable*>& cartes) override;
+
     // score final avec les objectifs communs
     int calculerScoreFinalAvecCommuns(const std::vector<const Objectif*>& objectifsCommuns) const;
 };

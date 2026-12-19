@@ -98,3 +98,10 @@ int Joueur::calculerScoreFinalAvecCommuns(const std::vector<const Objectif*>& ob
 
     return total;
 }
+
+void Joueur::restaurer(const unsigned int nouveauScore,
+                       const std::vector<const Objectif*>& nouveauxObjectifs,
+                       const std::vector<const CartePiochable*>& cartes) {
+    Participant::restaurer(nouveauScore, nouveauxObjectifs, cartes);
+    main = cartes;
+}

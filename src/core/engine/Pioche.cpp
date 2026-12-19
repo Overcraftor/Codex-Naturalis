@@ -65,6 +65,12 @@ const std::vector<const CartePiochable*>& Pioche::getVisibles() const {
     return visibles;
 }
 
+void Pioche::restaurer(const std::vector<const CartePiochable*>& nouvelleReserve,
+                       const std::vector<const CartePiochable*>& nouvellesVisibles) {
+    reserve = nouvelleReserve;
+    visibles = nouvellesVisibles;
+}
+
 PiocheRessource::PiocheRessource(std::vector<const CartePiochable*> cartesInitiales)
     : Pioche(std::move(cartesInitiales))
 {

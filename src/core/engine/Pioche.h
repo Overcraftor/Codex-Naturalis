@@ -26,6 +26,11 @@ public:
     const CartePiochable* getSommet() const;
     int getNbReserve() const;
     const std::vector<const CartePiochable*>& getVisibles() const;
+    const std::vector<const CartePiochable*>& getReserve() const { return reserve; }
+
+    // Chargement d'une sauvegarde : remplace le contenu de la pioche, sans rien mélanger
+    void restaurer(const std::vector<const CartePiochable*>& nouvelleReserve,
+                   const std::vector<const CartePiochable*>& nouvellesVisibles);
 };
 
 class PiocheRessource : public Pioche {

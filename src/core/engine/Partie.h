@@ -99,5 +99,16 @@ public:
     // Mode solo : l'adversaire qui a le plus de points, et si le joueur l'a battu (une égalité est une défaite)
     const Participant& getMeilleurAdversaire() const;
     bool isAdversaireBattu() const;
+
+    // ----- Sauvegarde / chargement -----
+    // Écrit toute la partie dans un fichier JSON (possible dans n'importe quelle phase)
+    void sauvegarder(const std::string& fichier) const;
+    static bool sauvegardeExiste(const std::string& fichier);
+    // Vrai si la sauvegarde est une partie solo : il faut alors donner un adversaire à charger()
+    static bool sauvegardeEnSolo(const std::string& fichier);
+    // Recrée la partie sauvegardée ; l'appelant doit détruire la Partie renvoyée (delete).
+    // L'adversaire est pris en charge comme dans le constructeur : détruit par Partie, ou ici en cas d'erreur.
+    // Lève std::runtime_error si le fichier est absent ou invalide.
+    static Partie* charger(const std::string& fichier, Participant* adversaire = nullptr);
+    static void supprimerSauvegarde(const std::string& fichier);
 };
- 

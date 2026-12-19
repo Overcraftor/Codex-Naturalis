@@ -18,3 +18,11 @@ void Participant::ajouterObjectif(const Objectif* obj) {
     }
     objectifs.push_back(obj);
 }
+
+// Les cartes sont ignorées ici : seules les classes filles savent où les ranger.
+void Participant::restaurer(const unsigned int nouveauScore,
+                            const std::vector<const Objectif*>& nouveauxObjectifs,
+                            const std::vector<const CartePiochable*>& /*cartes*/) {
+    score = nouveauScore;
+    objectifs = nouveauxObjectifs;
+}

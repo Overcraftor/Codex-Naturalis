@@ -112,3 +112,17 @@ int Tybor::calculerScoreFinal() const {
 
     return static_cast<int>(score);
 }
+
+// Les 4 points d'avance du mode difficile sont déjà compris dans le score sauvegardé.
+void Tybor::restaurer(const unsigned int nouveauScore,
+                      const std::vector<const Objectif*>& nouveauxObjectifs,
+                      const std::vector<const CartePiochable*>& cartes) {
+    Participant::restaurer(nouveauScore, nouveauxObjectifs, cartes);
+    cartesCollectees = cartes;
+
+    // Le compteur se recalcule : 1 carte de chaque règne au départ, puis 1 par carte collectée
+    for (const InfoRegne& info : getRegnes())
+        compteurRegnes[info.regne] = 1;
+    for (const CartePiochable* carte : cartesCollectees)
+        compteurRegnes[carte->getRegne()]++;
+}

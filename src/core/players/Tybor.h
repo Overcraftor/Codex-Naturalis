@@ -34,4 +34,10 @@ public:
     void jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) override;
     int calculerScoreFinal() const override;
     std::string decrireDernierTour() const override { return dernierTour; }
+
+    // Sauvegarde / chargement
+    std::vector<const CartePiochable*> getCartes() const override { return cartesCollectees; }
+    void restaurer(unsigned int nouveauScore,
+                   const std::vector<const Objectif*>& nouveauxObjectifs,
+                   const std::vector<const CartePiochable*>& cartes) override;
 };
