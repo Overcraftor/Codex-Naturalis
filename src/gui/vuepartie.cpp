@@ -101,6 +101,7 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
         if (indexCarteSelectionnee >= 0 && indexCarteSelectionnee < (int)cartesMain.size()) {
             VueCarte* vc = cartesMain[indexCarteSelectionnee];
             vc->setFaceRecto(!vc->isRecto());
+            rafraichirPlateau();
         }
     });
     connect(btnQuitter, &QPushButton::clicked, this, &QWidget::close);
@@ -111,13 +112,9 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
 void VuePartie::selectionnerCarteMain(int index) {
     indexCarteSelectionnee = index;
     for (int i = 0; i < (int)cartesMain.size(); ++i) {
-        if (i == index) {
-            cartesMain[i]->setStyleSheet(cartesMain[i]->styleSheet() + " QPushButton { border: 4px solid gold; }");
-        } else {
-            cartesMain[i]->rafraichirAffichage();
-        }
+        cartesMain[i]->setSelected(i == index);
     }
-    lblInfo->setText(QString("Carte n°%1 sélectionnée dans la main.").arg(index + 1));
+    rafraichirPlateau();
 }
 
 void VuePartie::gererClicCarteMain(VueCarte* vc) {
@@ -282,8 +279,25 @@ void VuePartie::rafraichirTout() {
         lblInfo->setText("Tour de " + nom + " : Pose une carte sur une case (+)");
     else if (partie.getPhase() == Phase::PIOCHE)
         lblInfo->setText("Tour de " + nom + " : Pioche une carte à droite");
-    else if (partie.getPhase() == Phase::TERMINEE)
+    else if (partie.getPhase() == Phase::TERMINEE) {
         lblInfo->setText("Partie terminée !");
+
+        QString resume = "<h3>Scores finaux</h3>";
+        for (int i = 0; i < partie.getNbJoueurs(); ++i) {
+            const Joueur& j = partie.getJoueur(i);
+            resume += QString("<b>%1</b> : %2 pts<br>")
+                          .arg(QString::fromStdString(j.getNom()))
+                          .arg(j.getScore());
+        }
+        for (int i = 0; i < partie.getNbAdversaires(); ++i) {
+            const Participant& ia = partie.getAdversaire(i);
+            resume += QString("<b>%1</b> : %2 pts<br>")
+                          .arg(QString::fromStdString(ia.getNom()))
+                          .arg(ia.getScore());
+        }
+
+        QMessageBox::information(this, "Fin de partie", resume);
+    }
 
     vueScores->mettreAJour(partie);
     vueObjectifs->mettreAJour(partie);
