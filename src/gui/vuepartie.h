@@ -46,6 +46,8 @@ private:
     VueCarte* visiblesRessource[2];
     VueCarte* visiblesDorure[2];
 
+    QLabel* lblTybor;
+
     void selectionnerCarteMain(int index);
     void mettreAJourCompteurs();
     void rafraichirPlateau();
@@ -55,12 +57,15 @@ private:
     void rafraichirTout();
 
     void executerMiseEnPlace();
+    void afficherTourTybor(int scoreAvant);
 
 private slots:
     void gererClicCarteMain(VueCarte* vc);
     void gererClicCasePlateau(int x, int y);
     void gererPiocheVisible(TypePioche type, int index);
     void gererPiocheSommet(TypePioche type);
+signals:
+    void retourAccueil();
 };
 
 #endif // VUEPARTIE_H

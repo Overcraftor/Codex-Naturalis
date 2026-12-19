@@ -59,6 +59,11 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
     colonneDroite->addWidget(vueScores);
     colonneDroite->addWidget(vueObjectifs);
 
+    lblTybor = new QLabel(this);
+    lblTybor->setStyleSheet("background-color: #f0f4f8; padding: 6px; border: 1px solid #ccc; border-radius: 4px;");
+    lblTybor->setVisible(partie.getNbAdversaires() > 0);
+    colonneDroite->addWidget(lblTybor);
+
     // pioche Ressources (1 carte sommet verso + 2 cartes visibles recto)
     QHBoxLayout* ligneRes = new QHBoxLayout();
     sommetRessource = new VueCarte(nullptr, false, this);
@@ -279,9 +284,17 @@ void VuePartie::rafraichirTout() {
         lblInfo->setText("Tour de " + nom + " : Pose une carte sur une case (+)");
     else if (partie.getPhase() == Phase::PIOCHE)
         lblInfo->setText("Tour de " + nom + " : Pioche une carte à droite");
-    else if (partie.getPhase() == Phase::TERMINEE) {
+    else if (partie.getPhase() == Phase::TERMINEE)
         lblInfo->setText("Partie terminée !");
 
+    vueScores->mettreAJour(partie);
+    vueObjectifs->mettreAJour(partie);
+    mettreAJourCompteurs();
+    rafraichirMain();
+    rafraichirPlateau();
+    rafraichirPioches();
+
+    if (partie.getPhase() == Phase::TERMINEE) {
         QString resume = "<h3>Scores finaux</h3>";
         for (int i = 0; i < partie.getNbJoueurs(); ++i) {
             const Joueur& j = partie.getJoueur(i);
@@ -293,24 +306,39 @@ void VuePartie::rafraichirTout() {
             const Participant& ia = partie.getAdversaire(i);
             resume += QString("<b>%1</b> : %2 pts<br>")
                           .arg(QString::fromStdString(ia.getNom()))
-                          .arg(ia.getScore());
+                          .arg(ia.calculerScoreFinal());
         }
 
-        QMessageBox::information(this, "Fin de partie", resume);
-    }
+        if (partie.getNbAdversaires() > 0) {
+            const Participant& ia = partie.getMeilleurAdversaire();
+            if (partie.isAdversaireBattu()) {
+                resume += "<br><b>Victoire contre " + QString::fromStdString(ia.getNom()) + " !</b>";
+            } else {
+                resume += "<br><b>Défaite contre " + QString::fromStdString(ia.getNom()) + ".</b>";
+            }
+        }
 
-    vueScores->mettreAJour(partie);
-    vueObjectifs->mettreAJour(partie);
-    mettreAJourCompteurs();
-    rafraichirMain();
-    rafraichirPlateau();
-    rafraichirPioches();
+        QMessageBox msgBox(this);
+        msgBox.setWindowTitle("Fin de partie");
+        msgBox.setTextFormat(Qt::RichText);
+        msgBox.setText(resume);
+        QPushButton* btnAccueil = msgBox.addButton("Retour à l'accueil", QMessageBox::AcceptRole);
+        msgBox.addButton("Rester sur le plateau", QMessageBox::RejectRole);
+        msgBox.exec();
+
+        if (msgBox.clickedButton() == btnAccueil) {
+            emit retourAccueil();
+            return;
+        }
+    }
 }
 
 void VuePartie::gererPiocheVisible(TypePioche type, int index) {
     try {
+        int scoreAvant = (partie.getNbAdversaires() > 0) ? partie.getAdversaire(0).getScore() : 0;
         partie.piocherVisible(type, index);
         rafraichirTout();
+        afficherTourTybor(scoreAvant);
     } catch (const std::exception& e) {
         QMessageBox::warning(this, "Action impossible", e.what());
     }
@@ -318,8 +346,10 @@ void VuePartie::gererPiocheVisible(TypePioche type, int index) {
 
 void VuePartie::gererPiocheSommet(TypePioche type) {
     try {
+        int scoreAvant = (partie.getNbAdversaires() > 0) ? partie.getAdversaire(0).getScore() : 0;
         partie.piocherSommet(type);
         rafraichirTout();
+        afficherTourTybor(scoreAvant);
     } catch (const std::exception& e) {
         QMessageBox::warning(this, "Action impossible", e.what());
     }
@@ -389,4 +419,17 @@ void VuePartie::executerMiseEnPlace() {
     }
 
     partie.commencer();
+}
+
+void VuePartie::afficherTourTybor(int scoreAvant) {
+    if (partie.getNbAdversaires() == 0) return;
+
+    const Participant& tybor = partie.getAdversaire(0);
+    int gain = static_cast<int>(tybor.getScore()) - scoreAvant;
+
+    lblTybor->setText(QString("<b>%1</b><br>Dernier tour : +%2 pt%3<br>Total : %4 pts")
+                          .arg(QString::fromStdString(tybor.getNom()))
+                          .arg(gain)
+                          .arg(gain > 1 ? "s" : "")
+                          .arg(tybor.getScore()));
 }

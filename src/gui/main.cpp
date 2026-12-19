@@ -7,22 +7,32 @@
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
 
-    // TODO : passer vrai quand la sauvegarde existera (fichier de sauvegarde présent)
-    VueParametres parametres(false);
-    if (parametres.exec() != QDialog::Accepted)
-        return 0;
+    bool rejouer = true;
+    while (rejouer) {
+        rejouer = false; // Par défaut, quitter la fenêtre arrête le programme
 
-    // TODO (sauvegarde) : si parametres.isReprise(), charger la partie sauvegardée
+        // TODO : passer vrai quand la sauvegarde existera (fichier de sauvegarde présent)
+        VueParametres parametres(false);
+        if (parametres.exec() != QDialog::Accepted)
+            break; // Quitte la boucle si l'utilisateur annule/ferme l'accueil
 
-    // L'interface choisit l'adversaire du mode solo : pour une autre IA, changer seulement cette ligne
-    Participant* adversaire = nullptr;
-    if (parametres.getNoms().size() == 1)
-        adversaire = new Tybor(parametres.isTyborDifficile());
-    Partie partieEnCours(parametres.getNoms(), adversaire);   // Partie détruira l'adversaire
+        // TODO (sauvegarde) : si parametres.isReprise(), charger la partie sauvegardée
 
-    // TODO : donner partieEnCours (par référence) à VuePartie quand elle sera branchée sur Partie
-    VuePartie partie(partieEnCours);
-    partie.show();
+        // L'interface choisit l'adversaire du mode solo : pour une autre IA, changer seulement cette ligne
+        Participant* adversaire = nullptr;
+        if (parametres.getNoms().size() == 1)
+            adversaire = new Tybor(parametres.isTyborDifficile());
+        Partie partieEnCours(parametres.getNoms(), adversaire);   // Partie détruira l'adversaire
 
-    return app.exec();
+        VuePartie partie(partieEnCours);
+        QObject::connect(&partie, &VuePartie::retourAccueil, &app, [&]() {
+            rejouer = true;
+            partie.close();
+        });
+        partie.show();
+
+        app.exec();
+    }
+
+    return 0;
 }
