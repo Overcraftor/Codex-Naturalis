@@ -64,11 +64,12 @@ void VueCarte::rafraichirAffichage() {
     if (carte->getRegne() != Resource::AUCUNE)
         couleur = QString::fromStdString(getInfoRegne(carte->getRegne()).couleur);
     // 2 : Lecture de la face (recto ou verso) et des 4 coins
+    // 2 : Lecture de la face (recto ou verso) et des 4 coins
     const Face& face = estRecto ? carte->getRecto() : carte->getVerso();
-    QString hg = CoinStr(face.getCoin(PositionCoin::HG));
-    QString hd = CoinStr(face.getCoin(PositionCoin::HD));
-    QString bg = CoinStr(face.getCoin(PositionCoin::BG));
-    QString bd = CoinStr(face.getCoin(PositionCoin::BD));
+    QString hg = coinsRecouverts[0] ? "xx" : CoinStr(face.getCoin(PositionCoin::HG));
+    QString hd = coinsRecouverts[1] ? "xx" : CoinStr(face.getCoin(PositionCoin::HD));
+    QString bg = coinsRecouverts[2] ? "xx" : CoinStr(face.getCoin(PositionCoin::BG));
+    QString bd = coinsRecouverts[3] ? "xx" : CoinStr(face.getCoin(PositionCoin::BD));
 
     // 3 : Ressources centrales
     QStringList centre;
@@ -103,3 +104,9 @@ void VueCarte::rafraichirAffichage() {
     setStyleSheet(QString("background-color: %1; border: %2; font-weight: bold; color: black;")
                       .arg(couleur, bordure));
 }
+
+void VueCarte::setCoinsRecouverts(const std::array<bool, 4>& recouverts) {
+    coinsRecouverts = recouverts;
+    rafraichirAffichage();
+}
+

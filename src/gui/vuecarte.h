@@ -3,6 +3,7 @@
 
 #include <QPushButton>
 #include "cards/Carte.h"
+#include <array>
 
 class VueCarte : public QPushButton
 {
@@ -17,12 +18,14 @@ public:
     void setFaceRecto(bool recto);
     void setSelected(bool selected);
     void rafraichirAffichage();
+    void setCoinsRecouverts(const std::array<bool, 4>& recouverts);
 signals:
     void carteClicked(VueCarte* vc);
 private:
     const Carte* carte;
     bool estRecto = true;
     bool estSelectionnee = false;
+    std::array<bool, 4> coinsRecouverts = {false, false, false, false};
 
 };
 

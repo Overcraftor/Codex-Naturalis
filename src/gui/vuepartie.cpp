@@ -6,6 +6,7 @@
 #include <QMessageBox>
 #include <QButtonGroup>
 #include <QRadioButton>
+#include <array>
 
 
 VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(partie) {
@@ -185,8 +186,18 @@ void VuePartie::rafraichirPlateau() {
             if (placement.has_value()) {
                 VueCarte* vc = new VueCarte(placement->carte, placement->recto, conteneurGrille);
                 vc->setEnabled(false); // Déjà posée
+
+                std::array<bool, 4> recouverts = {
+                    manuscrit.getPlacement(x - 1, y + 1).has_value(), // 0 : Haut-Gauche
+                    manuscrit.getPlacement(x + 1, y + 1).has_value(), // 1 : Haut-Droite
+                    manuscrit.getPlacement(x - 1, y - 1).has_value(), // 2 : Bas-Gauche
+                    manuscrit.getPlacement(x + 1, y - 1).has_value()  // 3 : Bas-Droite
+                };
+                vc->setCoinsRecouverts(recouverts);
+
                 layoutGrille->addWidget(vc, row, col);
-            } else if (carteActive != nullptr && manuscrit.peutPoser(*carteActive, rectoActive, x, y)) {
+            }
+            else if (carteActive != nullptr && manuscrit.peutPoser(*carteActive, rectoActive, x, y)) {
                 QPushButton* btnCase = new QPushButton(QString("+ (%1, %2)").arg(x).arg(y), conteneurGrille);
                 btnCase->setFixedSize(145, 95);
                 btnCase->setStyleSheet("border: 2px dashed #1f4e79; color: #1f4e79; font-weight: bold;");
