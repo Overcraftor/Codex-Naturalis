@@ -34,7 +34,15 @@ target_sources(CoreLib
             players/Tybor.h)
 
 
-# Bibliothèque nlohmann/json (un seul fichier d'en-tête, copié dans third_party/ pour compiler sans Internet)
-target_include_directories(CoreLib PUBLIC ${CMAKE_SOURCE_DIR}/third_party)
+include(FetchContent)
+FetchContent_Declare(
+        json
+        URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+        DOWNLOAD_EXTRACT_TIMESTAMP true
+)
+FetchContent_MakeAvailable(json)
+
+# json reader (PUBLIC car Partie.h inclut json_fwd.hpp)
+target_link_libraries(CoreLib PUBLIC nlohmann_json::nlohmann_json)
 
 target_include_directories(CoreLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

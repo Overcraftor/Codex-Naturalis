@@ -12,6 +12,7 @@ Groupe : Emma, Manon, Ethan, Thomas.
 * **Compilateur C++17** (g++, clang ou MSVC)
 * **CMake** 3.20 minimum
 * **Qt 6** (module Widgets)
+* **Une connexion Internet à la première compilation** : CMake télécharge la bibliothèque nlohmann/json (lecture des cartes).
 
 Sur Ubuntu/Debian :
 ```bash
@@ -77,7 +78,6 @@ La partie est sauvegardée automatiquement à la fin de chaque tour dans `sauveg
 * `src/console/` : interface texte
 * `src/gui/` : interface Qt 6
 * `tests/` : tests du cœur du jeu (pose, ressources, partie complète, mode solo, sauvegarde)
-* `third_party/nlohmann/` : la bibliothèque nlohmann/json (un seul fichier), pour lire les cartes et les sauvegardes
 * `assets/` : les 102 cartes et objectifs en JSON (`cartes_ressources.json`, `cartes_dorures.json`, `cartes_depart.json`, `objectifs.json`)
 
 ## Ajouter du contenu
