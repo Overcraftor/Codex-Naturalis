@@ -9,11 +9,17 @@
 #include "Regnes.h"
 
 static QString couleurRegne(Resource r) {
-    return r == Resource::AUCUNE ? "#dddddd" : QString::fromStdString(getInfoRegne(r).couleur);
+    if (r == Resource::AUCUNE) {
+        return "#dddddd";
+    }
+    return QString::fromStdString(getInfoRegne(r).couleur);
 }
 
 static QString nomRegne(Resource r) {
-    return r == Resource::AUCUNE ? "?" : QString::fromStdString(getInfoRegne(r).nom);
+    if (r == Resource::AUCUNE) {
+        return "?";
+    }
+    return QString::fromStdString(getInfoRegne(r).nom);
 }
 
 

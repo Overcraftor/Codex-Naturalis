@@ -2,10 +2,8 @@
 #include "./ui_mainwindow.h"
 #include "board/Manuscrit.h"
 
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-    , ui(new Ui::MainWindow)
-{
+//fenêtre principale
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow){
     ui->setupUi(this);
 }
 

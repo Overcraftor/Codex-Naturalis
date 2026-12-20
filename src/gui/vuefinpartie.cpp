@@ -11,6 +11,7 @@
 #include "players/Participant.h"
 #include "scoring/ScoreFinal.h"
 
+//feuille de style CSS
 static const char* styleFenetre = R"(
     QDialog { background-color: #efe6d2; }
     QLabel { color: #1f3a5f; font-size: 14px; }
@@ -42,7 +43,7 @@ VueFinPartie::VueFinPartie(const Partie& partie, QWidget* parent) : QDialog(pare
     const std::vector<int> classement = partie.getClassement();
     const bool solo = (partie.getNbAdversaires() > 0);
 
-    // ----- Tableau : rang, nom, points de partie, points d'objectifs, total -----
+    //tableau des scores: rang, nom, points de partie, points d'objectifs, total
     const int nbLignes = static_cast<int>(classement.size()) + partie.getNbAdversaires();
     QTableWidget* tableau = new QTableWidget(nbLignes, 5, this);
     tableau->setHorizontalHeaderLabels({"Rang", "Joueur", "Partie", "Objectifs", "Total"});
@@ -53,6 +54,7 @@ VueFinPartie::VueFinPartie(const Partie& partie, QWidget* parent) : QDialog(pare
     tableau->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     tableau->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
 
+    //crée une cellule centrée, en gras si besoin
     auto cellule = [](const QString& texte, bool gras = false) {
         QTableWidgetItem* item = new QTableWidgetItem(texte);
         item->setTextAlignment(Qt::AlignCenter);
@@ -64,11 +66,16 @@ VueFinPartie::VueFinPartie(const Partie& partie, QWidget* parent) : QDialog(pare
         return item;
     };
 
+    //remplissage des lignes pour les joueurs (pas Tybor) dans l'ordre du classement
     int ligne = 0;
     for (size_t rang = 0; rang < classement.size(); ++rang) {
         const int index = classement[rang];
         const ScoreFinal& score = scores[static_cast<size_t>(index)];
-        tableau->setItem(ligne, 0, cellule(solo ? "" : QString::number(rang + 1)));
+        QString texteRang = "";
+        if (!solo) {
+            texteRang = QString::number(rang + 1);
+        }
+        tableau->setItem(ligne, 0, cellule(texteRang));
         tableau->setItem(ligne, 1, cellule(QString::fromStdString(partie.getJoueur(index).getNom()), rang == 0));
         tableau->setItem(ligne, 2, cellule(QString::number(score.pointsPartie)));
         tableau->setItem(ligne, 3, cellule(QString::number(score.pointsObjectifs)));
@@ -87,6 +94,7 @@ VueFinPartie::VueFinPartie(const Partie& partie, QWidget* parent) : QDialog(pare
     }
     if (solo)
         tableau->hideColumn(0);   // pas de rang en solo
+    //ajuste la hauteur du tableau au nombre de lignes
     tableau->resizeRowsToContents();
     int hauteur = tableau->horizontalHeader()->height() + 6;
     for (int i = 0; i < nbLignes; ++i)
@@ -94,7 +102,7 @@ VueFinPartie::VueFinPartie(const Partie& partie, QWidget* parent) : QDialog(pare
     tableau->setFixedHeight(hauteur);
     layout->addWidget(tableau);
 
-    // ----- Phrase de résultat (même logique que la console) -----
+    //Phrase de résultat (même logique que la console)
     QString resultat;
     if (solo) {
         // le gagnant du mode solo est calculé par Partie
@@ -119,7 +127,7 @@ VueFinPartie::VueFinPartie(const Partie& partie, QWidget* parent) : QDialog(pare
     lblResultat->setAlignment(Qt::AlignCenter);
     layout->addWidget(lblResultat);
 
-    // ----- Boutons -----
+    //boutons Quietter et Nouvelle partie
     QPushButton* btnQuitter = new QPushButton("Quitter", this);
     btnQuitter->setObjectName("secondaire");
     QPushButton* btnNouvelle = new QPushButton("Nouvelle partie", this);

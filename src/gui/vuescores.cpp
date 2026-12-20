@@ -42,7 +42,10 @@ void VueScores::ajouterLigne(const QString& couleur, const QString& nom, unsigne
     QWidget* ligne = new QWidget(this);
     ligne->setObjectName("ligne");
     ligne->setAttribute(Qt::WA_StyledBackground, true);
-    const QString fond = courant ? "#dce8f5" : "transparent";
+    QString fond = "transparent";
+    if (courant) {
+        fond = "#dce8f5";
+    }
     ligne->setStyleSheet("QWidget#ligne { background: " + fond + "; border-radius: 3px; }");
 
     QHBoxLayout* layout = new QHBoxLayout(ligne);
@@ -55,7 +58,11 @@ void VueScores::ajouterLigne(const QString& couleur, const QString& nom, unsigne
     QLabel* lblNom = new QLabel(nom, ligne);
     if (courant)
         lblNom->setStyleSheet("font-weight: bold;");
-    QLabel* lblScore = new QLabel(QString::number(score) + (score > 1 ? " pts" : " pt"), ligne);
+    QString unite = " pt";
+    if (score > 1) {
+        unite = " pts";
+    }
+    QLabel* lblScore = new QLabel(QString::number(score) + unite, ligne);
     lblScore->setStyleSheet("font-weight: bold;");
 
     layout->addWidget(pastille);

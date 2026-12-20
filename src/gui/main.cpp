@@ -1,4 +1,5 @@
 #include <QApplication>
+#include <QMessageBox>
 #include "vuepartie.h"
 #include "vueparametres.h"
 #include "engine/Partie.h"
@@ -6,25 +7,40 @@
 
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
+    const std::string fichierSave = "sauvegarde.json";
 
+    //boucle principale : permet de revenir à l'écran d'accueil pour relancer une partie
     bool rejouer = true;
     while (rejouer) {
-        rejouer = false; // Par défaut, quitter la fenêtre arrête le programme
+        rejouer = false;
 
-        // TODO : passer vrai quand la sauvegarde existera (fichier de sauvegarde présent)
-        VueParametres parametres(false);
+        //active Reprendre seulement si un fichier de sauvegarde existe
+        VueParametres parametres(Partie::sauvegardeExiste(fichierSave));
         if (parametres.exec() != QDialog::Accepted)
-            break; // Quitte la boucle si l'utilisateur annule/ferme l'accueil
+            break;
 
-        // TODO (sauvegarde) : si parametres.isReprise(), charger la partie sauvegardée
+        Partie* partieEnCours = nullptr;
+        if (parametres.isReprise()) {
+            //chargement de la partie sauvegardée
+            try {
+                Participant* adversaire = nullptr;
+                if (Partie::sauvegardeEnSolo(fichierSave))
+                    adversaire = new Tybor(parametres.isTyborDifficile());
+                partieEnCours = Partie::charger(fichierSave, adversaire);
+            } catch (const std::exception& e) {
+                QMessageBox::critical(nullptr, "Erreur de chargement", e.what());
+                continue; // retourne à l'accueil
+            }
+        } else {
+            //crée une nouvelle partie
+            Participant* adversaire = nullptr;
+            if (parametres.getNoms().size() == 1)
+                adversaire = new Tybor(parametres.isTyborDifficile());
+            partieEnCours = new Partie(parametres.getNoms(), adversaire);
+        }
 
-        // L'interface choisit l'adversaire du mode solo : pour une autre IA, changer seulement cette ligne
-        Participant* adversaire = nullptr;
-        if (parametres.getNoms().size() == 1)
-            adversaire = new Tybor(parametres.isTyborDifficile());
-        Partie partieEnCours(parametres.getNoms(), adversaire);   // Partie détruira l'adversaire
-
-        VuePartie partie(partieEnCours);
+        //lancement de la fenêtre de jeu
+        VuePartie partie(*partieEnCours);
         QObject::connect(&partie, &VuePartie::retourAccueil, &app, [&]() {
             rejouer = true;
             partie.close();
@@ -32,6 +48,7 @@ int main(int argc, char *argv[]) {
         partie.show();
 
         app.exec();
+        delete partieEnCours; //libere la partie créée
     }
 
     return 0;

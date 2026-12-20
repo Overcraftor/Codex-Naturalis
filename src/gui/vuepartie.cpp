@@ -2,6 +2,7 @@
 #include "Regnes.h"
 
 #include "players/Joueur.h"
+#include "vuefinpartie.h"
 
 #include <QMessageBox>
 #include <QButtonGroup>
@@ -10,20 +11,20 @@
 
 
 VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(partie) {
-    setWindowTitle("Codex Naturalis - test");
+    setWindowTitle("Codex Naturalis");
     resize(1100, 750);
-
-
 
     lblInfo = new QLabel("Sélectionne une carte dans ta main (en bas)", this);
     lblRessources = new QLabel(this);
 
+    //si c'est le début de la partie, alors choix carte de départ et objectif secret
     if (partie.getPhase() == Phase::MISE_EN_PLACE) {
         executerMiseEnPlace();
     }
 
     mettreAJourCompteurs();
 
+    //zone défilante avec le manuscrit
     zonePlateau = new QScrollArea(this);
     zonePlateau->setWidgetResizable(true);
     conteneurGrille = new QWidget(zonePlateau);
@@ -34,7 +35,7 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
 
 
 
-
+    //boutons d'action
     btnRetourner = new QPushButton("Retourner la carte sélectionnée", this);
     btnQuitter = new QPushButton("Quitter", this);
 
@@ -43,14 +44,14 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
     layoutBas->addWidget(btnRetourner);
     layoutBas->addWidget(btnQuitter);
 
-    //colonne de gauche
+    //colonne de gauche : infos, ressources, plateau et main
     QVBoxLayout* colonneGauche = new QVBoxLayout();
     colonneGauche->addWidget(lblInfo);
     colonneGauche->addWidget(lblRessources);
     colonneGauche->addWidget(zonePlateau, 1);
     colonneGauche->addLayout(layoutBas);
 
-    //colonne de droite avec scores et objectifs
+    //colonne de droite : scores, objectifs, encart Tybor et pioches
     vueScores = new VueScores(this);
     vueObjectifs = new VueObjectifs(this);
     vueScores->mettreAJour(partie);
@@ -60,6 +61,7 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
     colonneDroite->addWidget(vueScores);
     colonneDroite->addWidget(vueObjectifs);
 
+    //encart visible seulement en mode solo
     lblTybor = new QLabel(this);
     lblTybor->setStyleSheet("background-color: #f0f4f8; padding: 6px; border: 1px solid #ccc; border-radius: 4px;");
     lblTybor->setVisible(partie.getNbAdversaires() > 0);
@@ -117,10 +119,11 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
 
 void VuePartie::selectionnerCarteMain(int index) {
     indexCarteSelectionnee = index;
+    //met en surbrillance la carte selectionnée
     for (int i = 0; i < (int)cartesMain.size(); ++i) {
         cartesMain[i]->setSelected(i == index);
     }
-    rafraichirPlateau();
+    rafraichirPlateau(); //recalcule les cases valides pour cette carte
 }
 
 void VuePartie::gererClicCarteMain(VueCarte* vc) {
@@ -133,6 +136,7 @@ void VuePartie::gererClicCarteMain(VueCarte* vc) {
 }
 
 void VuePartie::mettreAJourCompteurs() {
+    //affiche le nombre de ressources et objets visible sur le manuscrit
     const Manuscrit& manuscrit = partie.getJoueurCourant().getManuscrit();
     QStringList ressources;
     for (const InfoRegne& info : getRegnes())
@@ -146,7 +150,7 @@ void VuePartie::mettreAJourCompteurs() {
 
 
 void VuePartie::rafraichirPlateau() {
-    // vider l'ancienne grille
+    // vide l'ancienne grille
     while (QLayoutItem* item = layoutGrille->takeAt(0)) {
         delete item->widget();
         delete item;
@@ -156,7 +160,7 @@ void VuePartie::rafraichirPlateau() {
     const auto& grille = manuscrit.getGrille();
     if (grille.empty()) return;
 
-    // Calculer les bornes min et max + 1 case de marge autour pour les endroits libres
+    //calcule les bornes min et max + 1 case de marge autour pour les endroits libres
     int minX = 0, maxX = 0, minY = 0, maxY = 0;
     for (const auto& [pos, _] : grille) {
         const auto& [x, y] = pos;
@@ -167,7 +171,7 @@ void VuePartie::rafraichirPlateau() {
     }
     minX--; maxX++; minY--; maxY++;
 
-    // récupérer la carte et la face sélectionnée en main
+    // récupére la carte et la face sélectionnée en main
     const CartePiochable* carteActive = nullptr;
     bool rectoActive = true;
 
@@ -176,7 +180,7 @@ void VuePartie::rafraichirPlateau() {
         rectoActive = cartesMain[indexCarteSelectionnee]->isRecto();
     }
 
-    // remplir la grille
+    //remplit la grille
     for (int y = maxY; y >= minY; y--) {
         for (int x = minX; x <= maxX; x++) {
             int row = maxY - y;
@@ -187,18 +191,23 @@ void VuePartie::rafraichirPlateau() {
                 VueCarte* vc = new VueCarte(placement->carte, placement->recto, conteneurGrille);
                 vc->setEnabled(false); // Déjà posée
 
+                auto estRecouvert = [&](int vx, int vy) {
+                    auto voisin = manuscrit.getPlacement(vx, vy);
+                    return voisin.has_value() && voisin->ordre > placement->ordre;
+                };
+
                 std::array<bool, 4> recouverts = {
-                    manuscrit.getPlacement(x - 1, y + 1).has_value(), // 0 : Haut-Gauche
-                    manuscrit.getPlacement(x + 1, y + 1).has_value(), // 1 : Haut-Droite
-                    manuscrit.getPlacement(x - 1, y - 1).has_value(), // 2 : Bas-Gauche
-                    manuscrit.getPlacement(x + 1, y - 1).has_value()  // 3 : Bas-Droite
+                    estRecouvert(x - 1, y + 1), // 0 : Haut-Gauche
+                    estRecouvert(x + 1, y + 1), // 1 : Haut-Droite
+                    estRecouvert(x - 1, y - 1), // 2 : Bas-Gauche
+                    estRecouvert(x + 1, y - 1)  // 3 : Bas-Droite
                 };
                 vc->setCoinsRecouverts(recouverts);
 
                 layoutGrille->addWidget(vc, row, col);
             }
             else if (carteActive != nullptr && manuscrit.peutPoser(*carteActive, rectoActive, x, y)) {
-                QPushButton* btnCase = new QPushButton(QString("+ (%1, %2)").arg(x).arg(y), conteneurGrille);
+                QPushButton* btnCase = new QPushButton("+ (" + QString::number(x) + ", " + QString::number(y) + ")", conteneurGrille);
                 btnCase->setFixedSize(145, 95);
                 btnCase->setStyleSheet("border: 2px dashed #1f4e79; color: #1f4e79; font-weight: bold;");
                 layoutGrille->addWidget(btnCase, row, col);
@@ -224,6 +233,7 @@ void VuePartie::gererClicCasePlateau(int x, int y) {
 }
 
 void VuePartie::rafraichirMain() {
+    //vide l'ancienne main
     while (QLayoutItem* item = layoutMain->takeAt(0)) {
         delete item->widget();
         delete item;
@@ -262,7 +272,7 @@ void VuePartie::rafraichirPioches() {
     sommetRessource->setEnabled(peutPiocher && pRes.getNbReserve() > 0);
 
     const auto& visRes = pRes.getVisibles();
-    for (int i = 0; i < 2; ++i) {
+    for (int i = 0; i < 2; i++) {
         if (i < (int)visRes.size()) {
             visiblesRessource[i]->setCarte(visRes[i], true);
             visiblesRessource[i]->setEnabled(peutPiocher);
@@ -278,7 +288,7 @@ void VuePartie::rafraichirPioches() {
     sommetDorure->setEnabled(peutPiocher && pDor.getNbReserve() > 0);
 
     const auto& visDor = pDor.getVisibles();
-    for (int i = 0; i < 2; ++i) {
+    for (int i = 0; i < 2; i++) {
         if (i < (int)visDor.size()) {
             visiblesDorure[i]->setCarte(visDor[i], true);
             visiblesDorure[i]->setEnabled(peutPiocher);
@@ -290,13 +300,16 @@ void VuePartie::rafraichirPioches() {
 }
 
 void VuePartie::rafraichirTout() {
+    // Message selon la phase de jeu
     QString nom = QString::fromStdString(partie.getJoueurCourant().getNom());
     if (partie.getPhase() == Phase::POSE)
         lblInfo->setText("Tour de " + nom + " : Pose une carte sur une case (+)");
     else if (partie.getPhase() == Phase::PIOCHE)
         lblInfo->setText("Tour de " + nom + " : Pioche une carte à droite");
-    else if (partie.getPhase() == Phase::TERMINEE)
+    else if (partie.getPhase() == Phase::TERMINEE) {
         lblInfo->setText("Partie terminée !");
+        Partie::supprimerSauvegarde("sauvegarde.json");
+    }
 
     vueScores->mettreAJour(partie);
     vueObjectifs->mettreAJour(partie);
@@ -305,39 +318,12 @@ void VuePartie::rafraichirTout() {
     rafraichirPlateau();
     rafraichirPioches();
 
+    // Résumé de fin de partie
     if (partie.getPhase() == Phase::TERMINEE) {
-        QString resume = "<h3>Scores finaux</h3>";
-        for (int i = 0; i < partie.getNbJoueurs(); ++i) {
-            const Joueur& j = partie.getJoueur(i);
-            resume += QString("<b>%1</b> : %2 pts<br>")
-                          .arg(QString::fromStdString(j.getNom()))
-                          .arg(j.getScore());
-        }
-        for (int i = 0; i < partie.getNbAdversaires(); ++i) {
-            const Participant& ia = partie.getAdversaire(i);
-            resume += QString("<b>%1</b> : %2 pts<br>")
-                          .arg(QString::fromStdString(ia.getNom()))
-                          .arg(ia.calculerScoreFinal());
-        }
+        VueFinPartie fenetreFin(partie, this);
+        fenetreFin.exec();
 
-        if (partie.getNbAdversaires() > 0) {
-            const Participant& ia = partie.getMeilleurAdversaire();
-            if (partie.isAdversaireBattu()) {
-                resume += "<br><b>Victoire contre " + QString::fromStdString(ia.getNom()) + " !</b>";
-            } else {
-                resume += "<br><b>Défaite contre " + QString::fromStdString(ia.getNom()) + ".</b>";
-            }
-        }
-
-        QMessageBox msgBox(this);
-        msgBox.setWindowTitle("Fin de partie");
-        msgBox.setTextFormat(Qt::RichText);
-        msgBox.setText(resume);
-        QPushButton* btnAccueil = msgBox.addButton("Retour à l'accueil", QMessageBox::AcceptRole);
-        msgBox.addButton("Rester sur le plateau", QMessageBox::RejectRole);
-        msgBox.exec();
-
-        if (msgBox.clickedButton() == btnAccueil) {
+        if (fenetreFin.isNouvellePartie()) {
             emit retourAccueil();
             return;
         }
@@ -346,8 +332,17 @@ void VuePartie::rafraichirTout() {
 
 void VuePartie::gererPiocheVisible(TypePioche type, int index) {
     try {
-        int scoreAvant = (partie.getNbAdversaires() > 0) ? partie.getAdversaire(0).getScore() : 0;
+        int scoreAvant = 0;
+        if (partie.getNbAdversaires() > 0) {
+            scoreAvant = partie.getAdversaire(0).getScore();
+        }
         partie.piocherVisible(type, index);
+        //sauvegarde automatique après chaque tour complet, sinon suppression
+        if (partie.getPhase() != Phase::TERMINEE) {
+            partie.sauvegarder("sauvegarde.json");
+        } else {
+            Partie::supprimerSauvegarde("sauvegarde.json");
+        }
         rafraichirTout();
         afficherTourTybor(scoreAvant);
     } catch (const std::exception& e) {
@@ -357,8 +352,17 @@ void VuePartie::gererPiocheVisible(TypePioche type, int index) {
 
 void VuePartie::gererPiocheSommet(TypePioche type) {
     try {
-        int scoreAvant = (partie.getNbAdversaires() > 0) ? partie.getAdversaire(0).getScore() : 0;
+        int scoreAvant = 0;
+        if (partie.getNbAdversaires() > 0) {
+            scoreAvant = partie.getAdversaire(0).getScore();
+        }
         partie.piocherSommet(type);
+        //sauvegarde automatique après chaque tour complet, sinon suppression
+        if (partie.getPhase() != Phase::TERMINEE) {
+            partie.sauvegarder("sauvegarde.json");
+        } else {
+            Partie::supprimerSauvegarde("sauvegarde.json");
+        }
         rafraichirTout();
         afficherTourTybor(scoreAvant);
     } catch (const std::exception& e) {
@@ -406,7 +410,7 @@ void VuePartie::executerMiseEnPlace() {
         QButtonGroup groupeObj(&dlg);
         for (int c = 0; c < 2; ++c) {
             QHBoxLayout* ligneObj = new QHBoxLayout();
-            QRadioButton* radioObj = new QRadioButton(QString("Option %1").arg(c + 1), &dlg);
+            QRadioButton* radioObj = new QRadioButton("Option " + QString::number(c + 1), &dlg);
             if (c == 0) radioObj->setChecked(true);
             groupeObj.addButton(radioObj, c);
 
@@ -438,9 +442,12 @@ void VuePartie::afficherTourTybor(int scoreAvant) {
     const Participant& tybor = partie.getAdversaire(0);
     int gain = static_cast<int>(tybor.getScore()) - scoreAvant;
 
-    lblTybor->setText(QString("<b>%1</b><br>Dernier tour : +%2 pt%3<br>Total : %4 pts")
-                          .arg(QString::fromStdString(tybor.getNom()))
-                          .arg(gain)
-                          .arg(gain > 1 ? "s" : "")
-                          .arg(tybor.getScore()));
+    QString pluriel = "";
+    if (gain > 1) {
+        pluriel = "s";
+    }
+
+    lblTybor->setText("<b>" + QString::fromStdString(tybor.getNom()) + "</b><br>"
+                      + "Dernier tour : +" + QString::number(gain) + " pt" + pluriel + "<br>"
+                      + "Total : " + QString::number(tybor.getScore()) + " pts");
 }

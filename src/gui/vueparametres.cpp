@@ -73,7 +73,7 @@ VueParametres::VueParametres(bool repriseDisponible, QWidget* parent) : QDialog(
     layoutCadre->addWidget(lblNoms);
 
     // Une ligne par joueur : pastille de couleur + champ du nom
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 4; i++) {
         lignesNoms[i] = new QWidget(cadre);
         QHBoxLayout* ligne = new QHBoxLayout(lignesNoms[i]);
         ligne->setContentsMargins(0, 0, 0, 0);
@@ -151,7 +151,7 @@ void VueParametres::setNbJoueurs(int nb) {
 // On n'affiche que les champs utiles : autant de noms que de joueurs,
 // et la difficulté seulement en solo.
 void VueParametres::mettreAJourChamps(int nbJoueurs) {
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
         lignesNoms[i]->setVisible(i < nbJoueurs);
     zoneDifficulte->setVisible(nbJoueurs == 1);
     adjustSize();

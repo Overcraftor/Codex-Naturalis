@@ -17,6 +17,7 @@
 #include "vuescores.h"
 #include "vueobjectifs.h"
 
+// Fenêtre principale du jeu : affiche le plateau, la main, les pioches, les scores et les objectifs du joueur pendant son tour
 class VuePartie : public QWidget {
     Q_OBJECT
 public:
@@ -25,38 +26,46 @@ public:
 private:
     Partie& partie;
 
+    //colonne sur le côté droit
     VueScores* vueScores;
     VueObjectifs* vueObjectifs;
+    QLabel* lblTybor; //seulement si mode solo
 
     int indexCarteSelectionnee = 0;
 
+    //partie haute et plateau de jeu
     QLabel* lblInfo;
     QLabel* lblRessources;
     QScrollArea* zonePlateau;
     QWidget* conteneurGrille;
     QGridLayout* layoutGrille;
 
+    //main du joueur et boutons pour retourner et quitter
+    QHBoxLayout* layoutMain;
     std::vector<VueCarte*> cartesMain;
     QPushButton* btnRetourner;
     QPushButton* btnQuitter;
 
-    QHBoxLayout* layoutMain;
+    //pioches Ressource et Dorure (avec sommet caché et 2 cartes visibles)
     VueCarte* sommetRessource;
     VueCarte* sommetDorure;
     VueCarte* visiblesRessource[2];
     VueCarte* visiblesDorure[2];
 
-    QLabel* lblTybor;
 
+
+    //mise à jour de l'affichage
     void selectionnerCarteMain(int index);
     void mettreAJourCompteurs();
     void rafraichirPlateau();
-
     void rafraichirMain();
     void rafraichirPioches();
     void rafraichirTout();
 
+    //mise en place
     void executerMiseEnPlace();
+
+    //mise à jour de l'encart de Tybor après son tour
     void afficherTourTybor(int scoreAvant);
 
 private slots:
@@ -65,6 +74,7 @@ private slots:
     void gererPiocheVisible(TypePioche type, int index);
     void gererPiocheSommet(TypePioche type);
 signals:
+    //quand le joueur veut revenir à l'écran d'accueil
     void retourAccueil();
 };
 

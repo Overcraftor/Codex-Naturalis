@@ -26,7 +26,6 @@ private:
     bool estRecto = true;
     bool estSelectionnee = false;
     std::array<bool, 4> coinsRecouverts = {false, false, false, false};
-
 };
 
 #endif // VUECARTE_H
