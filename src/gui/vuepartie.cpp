@@ -63,7 +63,7 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
 
     //encart visible seulement en mode solo
     lblTybor = new QLabel(this);
-    lblTybor->setStyleSheet("background-color: #f0f4f8; padding: 6px; border: 1px solid #ccc; border-radius: 4px;");
+    lblTybor->setStyleSheet("background-color: #f0f4f8; color: black; padding: 6px; border: 1px solid #ccc; border-radius: 4px;");
     lblTybor->setVisible(partie.getNbAdversaires() > 0);
     colonneDroite->addWidget(lblTybor);
 

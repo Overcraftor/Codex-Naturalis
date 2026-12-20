@@ -14,7 +14,7 @@ static const char* styleFenetre = R"(
     QLabel#titre { font-size: 26px; font-weight: bold; }
     QLabel#section { font-weight: bold; }
     QFrame#cadre { background-color: white; border: 1px solid #c9bb9b; border-radius: 4px; }
-    QLineEdit { background: white; border: 1px solid #b8b8b8; border-radius: 3px; padding: 5px; font-size: 14px; }
+    QLineEdit { background: white; color: #1f3a5f; border: 1px solid #b8b8b8; border-radius: 3px; padding: 5px; font-size: 14px; }
     QLineEdit:focus { border: 1px solid #1f4e79; }
     QPushButton { font-size: 14px; border-radius: 3px; padding: 6px 12px; }
     QPushButton#choix { background: white; border: 1px solid #b8b8b8; color: #1f3a5f; }
