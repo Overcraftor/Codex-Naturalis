@@ -10,6 +10,7 @@
 #include <QHBoxLayout>
 #include <QGridLayout>
 #include <QScrollArea>
+#include <QStackedWidget>
 #include <vector>
 
 #include "vuecarte.h"
@@ -67,6 +68,15 @@ private:
 
     //mise à jour de l'encart de Tybor après son tour
     void afficherTourTybor(int scoreAvant);
+    int scoreTybor() const;
+
+    //après une pose ou une pioche : sauvegarde, tour de Tybor, passage au joueur suivant, fin de partie
+    void apresAction(int joueurAvant, int scoreTyborAvant);
+
+    //page de jeu (0) et page de passage entre deux joueurs (1)
+    QStackedWidget* pages;
+    QLabel* lblPassage;
+    QPushButton* btnJoueurSuivant;
 
 private slots:
     void gererClicCarteMain(VueCarte* vc);

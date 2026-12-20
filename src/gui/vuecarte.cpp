@@ -61,7 +61,7 @@ void VueCarte::rafraichirAffichage() {
 
     // 1 :Couleur et type selon le règne
     // getType() et getRegne() sont virtuelles : pas besoin de tester la classe de la carte
-    QString couleur = "#e6d8ad"; // Beige pour la carte de départ (pas de règne)
+    QString couleur = "#eeeeee"; // gris clair pour la carte de départ (pas de règne)
     QString typeTexte = QString::fromStdString(carte->getType());
     if (carte->getRegne() != Resource::AUCUNE)
         couleur = QString::fromStdString(getInfoRegne(carte->getRegne()).couleur);

@@ -1,5 +1,7 @@
 #include <QApplication>
 #include <QMessageBox>
+#include <QPalette>
+#include <QStyleFactory>
 #include "vuepartie.h"
 #include "vueparametres.h"
 #include "engine/Partie.h"
@@ -7,6 +9,19 @@
 
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
+
+    // même apparence partout (Windows, Mac, Linux, mode sombre) : fond blanc et texte noir
+    app.setStyle(QStyleFactory::create("Fusion"));
+    QPalette palette;
+    palette.setColor(QPalette::Window, Qt::white);
+    palette.setColor(QPalette::WindowText, Qt::black);
+    palette.setColor(QPalette::Base, Qt::white);
+    palette.setColor(QPalette::Text, Qt::black);
+    palette.setColor(QPalette::Button, QColor("#f2f2f2"));
+    palette.setColor(QPalette::ButtonText, Qt::black);
+    palette.setColor(QPalette::ToolTipBase, Qt::white);
+    palette.setColor(QPalette::ToolTipText, Qt::black);
+    app.setPalette(palette);
     const std::string fichierSave = "sauvegarde.json";
 
     //boucle principale : permet de revenir à l'écran d'accueil pour relancer une partie

@@ -1,6 +1,7 @@
 #pragma once
  
 #include <string>
+#include <nlohmann/json_fwd.hpp>
 #include <vector>
 #include "Types.h"
 #include "engine/Pioche.h"
@@ -55,6 +56,7 @@ class Partie {
     void passerAuJoueurSuivant();
     void calculerResultats();
     void libererTout();
+    void restaurer(const nlohmann::json& j);   // utilisée par charger()
  
 public:
     // 1 nom + un adversaire automatique = mode solo, 2 à 4 noms sans adversaire = multijoueur.

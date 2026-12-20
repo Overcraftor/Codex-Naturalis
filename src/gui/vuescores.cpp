@@ -12,7 +12,7 @@ static const char* couleursJoueurs[4] = {"#c0392b", "#2e6fb5", "#3f8f4a", "#d4a0
 VueScores::VueScores(QWidget* parent) : QWidget(parent) {
     setObjectName("vueScores");
     setAttribute(Qt::WA_StyledBackground, true);
-    setStyleSheet("QWidget#vueScores { background: white; border: 1px solid #c9bb9b; border-radius: 4px; }"
+    setStyleSheet("QWidget#vueScores { background: white; border: 1px solid #cccccc; border-radius: 4px; }"
                   "QLabel { color: #1f3a5f; font-size: 14px; border: none; background: transparent; }");
 
     QVBoxLayout* layout = new QVBoxLayout(this);

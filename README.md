@@ -12,7 +12,6 @@ Groupe : Emma, Manon, Ethan, Thomas.
 * **Compilateur C++17** (g++, clang ou MSVC)
 * **CMake** 3.20 minimum
 * **Qt 6** (module Widgets)
-* **Une connexion Internet à la première compilation** : CMake télécharge la bibliothèque nlohmann/json (lecture des cartes).
 
 Sur Ubuntu/Debian :
 ```bash
@@ -54,6 +53,18 @@ Si le programme indique qu'il ne trouve pas les cartes, c'est que le dossier `as
 
 En console, on tape le numéro du choix proposé. Taper `q` à n'importe quelle question quitte la partie. Au début de la partie, une légende explique les abréviations (VEG, ANI, CHA, INS pour les règnes, PLU, ENC, PAR pour les objets).
 
+## Tests
+
+Après la compilation, dans le dossier `build` :
+
+```bash
+ctest --output-on-failure
+```
+
+## Sauvegarde
+
+La partie est sauvegardée automatiquement à la fin de chaque tour dans `sauvegarde.json` (dans le dossier d'où on lance le jeu). Au lancement suivant, la console et la fenêtre Qt proposent de la reprendre ou de l'abandonner. Le fichier est supprimé à la fin de la partie.
+
 ## Organisation du code
 
 * `src/core/` : toute la logique du jeu, indépendante de l'affichage (bibliothèque statique `CoreLib`).
@@ -65,6 +76,8 @@ En console, on tape le numéro du choix proposé. Taper `q` à n'importe quelle 
   * `Regnes.h/.cpp` : la liste des règnes et des objets (noms, abréviations, couleurs)
 * `src/console/` : interface texte
 * `src/gui/` : interface Qt 6
+* `tests/` : tests du cœur du jeu (pose, ressources, partie complète, mode solo, sauvegarde)
+* `third_party/nlohmann/` : la bibliothèque nlohmann/json (un seul fichier), pour lire les cartes et les sauvegardes
 * `assets/` : les 102 cartes et objectifs en JSON (`cartes_ressources.json`, `cartes_dorures.json`, `cartes_depart.json`, `objectifs.json`)
 
 ## Ajouter du contenu
@@ -76,5 +89,4 @@ En console, on tape le numéro du choix proposé. Taper `q` à n'importe quelle 
 
 ## Limites connues
 
-* La sauvegarde et la reprise de partie ne sont pas encore disponibles.
 * Les cartes esprits citées dans le sujet ne sont pas gérées : elles n'apparaissent dans aucune règle officielle du jeu.

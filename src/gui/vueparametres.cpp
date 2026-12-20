@@ -7,13 +7,13 @@
 // Couleurs des pions des joueurs (rouge, bleu, vert, jaune)
 static const char* couleursJoueurs[4] = {"#c0392b", "#2e6fb5", "#3f8f4a", "#d4a017"};
 
-// Style de la fenêtre (bleu, blanc, beige)
+// Style de la fenêtre (fond blanc, boutons bleus)
 static const char* styleFenetre = R"(
-    QDialog { background-color: #efe6d2; }
+    QDialog { background-color: white; }
     QLabel { color: #1f3a5f; font-size: 14px; }
     QLabel#titre { font-size: 26px; font-weight: bold; }
     QLabel#section { font-weight: bold; }
-    QFrame#cadre { background-color: white; border: 1px solid #c9bb9b; border-radius: 4px; }
+    QFrame#cadre { background-color: white; border: 1px solid #cccccc; border-radius: 4px; }
     QLineEdit { background: white; color: #1f3a5f; border: 1px solid #b8b8b8; border-radius: 3px; padding: 5px; font-size: 14px; }
     QLineEdit:focus { border: 1px solid #1f4e79; }
     QPushButton { font-size: 14px; border-radius: 3px; padding: 6px 12px; }

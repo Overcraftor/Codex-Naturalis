@@ -11,13 +11,13 @@
 #include "players/Participant.h"
 #include "scoring/ScoreFinal.h"
 
-//feuille de style CSS
+//feuille de style Qt de la fenêtre
 static const char* styleFenetre = R"(
-    QDialog { background-color: #efe6d2; }
+    QDialog { background-color: white; }
     QLabel { color: #1f3a5f; font-size: 14px; }
     QLabel#titre { font-size: 26px; font-weight: bold; }
     QLabel#resultat { font-size: 17px; font-weight: bold; color: #1f4e79; }
-    QTableWidget { background: white; border: 1px solid #c9bb9b; font-size: 14px; color: #1f3a5f; gridline-color: #e3dccb; }
+    QTableWidget { background: white; border: 1px solid #cccccc; font-size: 14px; color: #1f3a5f; gridline-color: #e5e5e5; }
     QHeaderView::section { background: #1f4e79; color: white; padding: 5px; border: none; font-weight: bold; }
     QPushButton { font-size: 14px; border-radius: 3px; padding: 6px 12px; }
     QPushButton#principal { background: #1f4e79; color: white; border: none; }
@@ -127,7 +127,7 @@ VueFinPartie::VueFinPartie(const Partie& partie, QWidget* parent) : QDialog(pare
     lblResultat->setAlignment(Qt::AlignCenter);
     layout->addWidget(lblResultat);
 
-    //boutons Quietter et Nouvelle partie
+    //boutons Quitter et Nouvelle partie
     QPushButton* btnQuitter = new QPushButton("Quitter", this);
     btnQuitter->setObjectName("secondaire");
     QPushButton* btnNouvelle = new QPushButton("Nouvelle partie", this);

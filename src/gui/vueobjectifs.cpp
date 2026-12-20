@@ -26,7 +26,7 @@ static QString nomRegne(Resource r) {
 VueObjectifs::VueObjectifs(QWidget* parent) : QWidget(parent) {
     setObjectName("vueObjectifs");
     setAttribute(Qt::WA_StyledBackground, true);
-    setStyleSheet("QWidget#vueObjectifs { background: white; border: 1px solid #c9bb9b; border-radius: 4px; }"
+    setStyleSheet("QWidget#vueObjectifs { background: white; border: 1px solid #cccccc; border-radius: 4px; }"
                   "QLabel { color: #1f3a5f; font-size: 13px; border: none; background: transparent; }");
 
     QVBoxLayout* layout = new QVBoxLayout(this);
@@ -57,7 +57,7 @@ QWidget* VueObjectifs::creerVueObjectif(const Objectif& objectif, QWidget* paren
     QWidget* cadre = new QWidget(parent);
     cadre->setObjectName("objectif");
     cadre->setAttribute(Qt::WA_StyledBackground, true);
-    cadre->setStyleSheet("QWidget#objectif { background: #f7f2e6; border: 1px solid #d9ccae; border-radius: 3px; }"
+    cadre->setStyleSheet("QWidget#objectif { background: #f7f7f7; border: 1px solid #dddddd; border-radius: 3px; }"
                          "QLabel { border: none; color: #1f3a5f; background: transparent; }");
 
     QHBoxLayout* layout = new QHBoxLayout(cadre);

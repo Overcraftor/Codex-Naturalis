@@ -7,15 +7,31 @@
 #include <QMessageBox>
 #include <QButtonGroup>
 #include <QRadioButton>
+#include <QStackedWidget>
 #include <array>
+
+// Nom du fichier de sauvegarde automatique (le même que dans main.cpp)
+static const std::string fichierSauvegarde = "sauvegarde.json";
+
+// Petit titre gris au-dessus d'une zone de l'écran
+static QLabel* creerTitre(const QString& texte, QWidget* parent) {
+    QLabel* titre = new QLabel(texte, parent);
+    titre->setStyleSheet("font-weight: bold; color: #333333; margin-top: 4px;");
+    return titre;
+}
 
 
 VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(partie) {
     setWindowTitle("Codex Naturalis");
     resize(1100, 750);
 
-    lblInfo = new QLabel("Sélectionne une carte dans ta main (en bas)", this);
+    //bandeau qui dit au joueur ce qu'il doit faire
+    lblInfo = new QLabel(this);
+    lblInfo->setWordWrap(true);
+    lblInfo->setStyleSheet("background-color: #e8f0fa; color: #1a1a1a; border: 1px solid #9bb8dd;"
+                           "border-radius: 4px; padding: 8px; font-size: 15px;");
     lblRessources = new QLabel(this);
+    lblRessources->setStyleSheet("color: #444444;");
 
     //si c'est le début de la partie, alors choix carte de départ et objectif secret
     if (partie.getPhase() == Phase::MISE_EN_PLACE) {
@@ -36,19 +52,29 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
 
 
     //boutons d'action
-    btnRetourner = new QPushButton("Retourner la carte sélectionnée", this);
+    btnRetourner = new QPushButton("Retourner la carte\n(recto / verso)", this);
     btnQuitter = new QPushButton("Quitter", this);
+    btnQuitter->setToolTip("La partie est sauvegardée à la fin de chaque tour");
+    btnRetourner->setFixedWidth(180);
+    btnQuitter->setFixedWidth(180);
+
+    QVBoxLayout* layoutBoutons = new QVBoxLayout();
+    layoutBoutons->addWidget(btnRetourner);
+    layoutBoutons->addWidget(btnQuitter);
+    layoutBoutons->addStretch();
 
     QHBoxLayout* layoutBas = new QHBoxLayout();
     layoutBas->addLayout(layoutMain);
-    layoutBas->addWidget(btnRetourner);
-    layoutBas->addWidget(btnQuitter);
+    layoutBas->addStretch();
+    layoutBas->addLayout(layoutBoutons);
 
     //colonne de gauche : infos, ressources, plateau et main
     QVBoxLayout* colonneGauche = new QVBoxLayout();
     colonneGauche->addWidget(lblInfo);
+    colonneGauche->addWidget(creerTitre("Ton manuscrit", this));
     colonneGauche->addWidget(lblRessources);
     colonneGauche->addWidget(zonePlateau, 1);
+    colonneGauche->addWidget(creerTitre("Ta main (clique sur une carte pour la choisir)", this));
     colonneGauche->addLayout(layoutBas);
 
     //colonne de droite : scores, objectifs, encart Tybor et pioches
@@ -63,7 +89,7 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
 
     //encart visible seulement en mode solo
     lblTybor = new QLabel(this);
-    lblTybor->setStyleSheet("background-color: #f0f4f8; color: black; padding: 6px; border: 1px solid #ccc; border-radius: 4px;");
+    lblTybor->setStyleSheet("background-color: white; color: #1a1a1a; padding: 6px; border: 1px solid #cccccc; border-radius: 4px;");
     lblTybor->setVisible(partie.getNbAdversaires() > 0);
     colonneDroite->addWidget(lblTybor);
 
@@ -81,6 +107,7 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
             gererPiocheVisible(TypePioche::RESSOURCE, i);
         });
     }
+    colonneDroite->addWidget(creerTitre("Pioche Ressource (dessus du paquet, puis 2 cartes visibles)", this));
     colonneDroite->addLayout(ligneRes);
 
     // pioche Dorures (1 carte sommet verso + 2 cartes visibles recto)
@@ -97,13 +124,40 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
             gererPiocheVisible(TypePioche::DORURE, i);
         });
     }
+    colonneDroite->addWidget(creerTitre("Pioche Dorée (dessus du paquet, puis 2 cartes visibles)", this));
     colonneDroite->addLayout(ligneDor);
+    colonneDroite->addStretch();
 
 
-    //assemblage des deux colonnes
-    QHBoxLayout* layoutPrincipal = new QHBoxLayout(this);
+    //assemblage des deux colonnes dans la page de jeu
+    QWidget* pageJeu = new QWidget(this);
+    QHBoxLayout* layoutPrincipal = new QHBoxLayout(pageJeu);
     layoutPrincipal->addLayout(colonneGauche, 1);
     layoutPrincipal->addLayout(colonneDroite);
+
+    //page affichée entre deux joueurs, pour que le joueur suivant prenne la main
+    QWidget* pagePassage = new QWidget(this);
+    QVBoxLayout* layoutPassage = new QVBoxLayout(pagePassage);
+    lblPassage = new QLabel(pagePassage);
+    lblPassage->setAlignment(Qt::AlignCenter);
+    lblPassage->setStyleSheet("font-size: 20px; color: #1a1a1a;");
+    btnJoueurSuivant = new QPushButton(pagePassage);
+    btnJoueurSuivant->setStyleSheet("font-size: 16px; padding: 10px 20px;");
+    layoutPassage->addStretch();
+    layoutPassage->addWidget(lblPassage);
+    layoutPassage->addWidget(btnJoueurSuivant, 0, Qt::AlignCenter);
+    layoutPassage->addStretch();
+
+    pages = new QStackedWidget(this);
+    pages->addWidget(pageJeu);
+    pages->addWidget(pagePassage);
+    QVBoxLayout* layoutFenetre = new QVBoxLayout(this);
+    layoutFenetre->addWidget(pages);
+
+    connect(btnJoueurSuivant, &QPushButton::clicked, this, [this]() {
+        pages->setCurrentIndex(0);
+        rafraichirTout();
+    });
 
     connect(btnRetourner, &QPushButton::clicked, this, [this]() {
         if (indexCarteSelectionnee >= 0 && indexCarteSelectionnee < (int)cartesMain.size()) {
@@ -119,7 +173,7 @@ VuePartie::VuePartie(Partie& partie, QWidget* parent) : QWidget(parent), partie(
 
 void VuePartie::selectionnerCarteMain(int index) {
     indexCarteSelectionnee = index;
-    //met en surbrillance la carte selectionnée
+    //met en surbrillance la carte sélectionnée
     for (int i = 0; i < (int)cartesMain.size(); ++i) {
         cartesMain[i]->setSelected(i == index);
     }
@@ -136,7 +190,7 @@ void VuePartie::gererClicCarteMain(VueCarte* vc) {
 }
 
 void VuePartie::mettreAJourCompteurs() {
-    //affiche le nombre de ressources et objets visible sur le manuscrit
+    //affiche le nombre de ressources et objets visibles sur le manuscrit
     const Manuscrit& manuscrit = partie.getJoueurCourant().getManuscrit();
     QStringList ressources;
     for (const InfoRegne& info : getRegnes())
@@ -171,7 +225,7 @@ void VuePartie::rafraichirPlateau() {
     }
     minX--; maxX++; minY--; maxY++;
 
-    // récupére la carte et la face sélectionnée en main
+    // récupère la carte et la face sélectionnée en main
     const CartePiochable* carteActive = nullptr;
     bool rectoActive = true;
 
@@ -224,12 +278,16 @@ void VuePartie::gererClicCasePlateau(int x, int y) {
     if (partie.getPhase() != Phase::POSE) return;
 
     bool recto = cartesMain[indexCarteSelectionnee]->isRecto();
+    const int joueurAvant = partie.getIndexJoueurCourant();
+    const int scoreTyborAvant = scoreTybor();
     try {
         partie.poser(indexCarteSelectionnee, recto, x, y);
-        rafraichirTout();
     } catch (const std::exception& e) {
         QMessageBox::warning(this, "Placement invalide", e.what());
+        return;
     }
+    // si les deux pioches sont vides, poser() termine déjà le tour
+    apresAction(joueurAvant, scoreTyborAvant);
 }
 
 void VuePartie::rafraichirMain() {
@@ -300,16 +358,16 @@ void VuePartie::rafraichirPioches() {
 }
 
 void VuePartie::rafraichirTout() {
-    // Message selon la phase de jeu
+    // Message selon la phase de jeu : on dit au joueur ce qu'il doit faire
     QString nom = QString::fromStdString(partie.getJoueurCourant().getNom());
     if (partie.getPhase() == Phase::POSE)
-        lblInfo->setText("Tour de " + nom + " : Pose une carte sur une case (+)");
+        lblInfo->setText("<b>" + nom + "</b>, étape 1/2 : choisis une carte dans ta main (tu peux la retourner), "
+                         "puis clique sur une case « + » du manuscrit pour la poser.");
     else if (partie.getPhase() == Phase::PIOCHE)
-        lblInfo->setText("Tour de " + nom + " : Pioche une carte à droite");
-    else if (partie.getPhase() == Phase::TERMINEE) {
-        lblInfo->setText("Partie terminée !");
-        Partie::supprimerSauvegarde("sauvegarde.json");
-    }
+        lblInfo->setText("<b>" + nom + "</b>, étape 2/2 : pioche une carte à droite, "
+                         "soit une carte visible, soit le dessus d'un paquet.");
+    else if (partie.getPhase() == Phase::TERMINEE)
+        lblInfo->setText("<b>Partie terminée !</b>");
 
     vueScores->mettreAJour(partie);
     vueObjectifs->mettreAJour(partie);
@@ -318,56 +376,73 @@ void VuePartie::rafraichirTout() {
     rafraichirPlateau();
     rafraichirPioches();
 
-    // Résumé de fin de partie
+}
+
+// Score de Tybor (0 s'il n'y a pas d'adversaire), pour savoir combien il a gagné pendant son tour
+int VuePartie::scoreTybor() const {
+    if (partie.getNbAdversaires() == 0) return 0;
+    return static_cast<int>(partie.getAdversaire(0).getScore());
+}
+
+// Appelée après chaque pose ou pioche réussie
+void VuePartie::apresAction(int joueurAvant, int scoreTyborAvant) {
+    const bool tourFini = (partie.getPhase() != Phase::PIOCHE);
+    if (tourFini) {
+        afficherTourTybor(scoreTyborAvant);
+
+        // sauvegarde automatique à la fin de chaque tour (une erreur ici ne doit pas bloquer la partie)
+        try {
+            if (partie.getPhase() == Phase::TERMINEE)
+                Partie::supprimerSauvegarde(fichierSauvegarde);
+            else
+                partie.sauvegarder(fichierSauvegarde);
+        } catch (const std::exception& e) {
+            QMessageBox::warning(this, "Sauvegarde impossible", e.what());
+        }
+    }
+
+    // à plusieurs, on cache le jeu le temps de passer l'ordinateur au joueur suivant
+    if (partie.getPhase() == Phase::POSE && partie.getIndexJoueurCourant() != joueurAvant) {
+        const QString ancien = QString::fromStdString(partie.getJoueur(joueurAvant).getNom());
+        const QString suivant = QString::fromStdString(partie.getJoueurCourant().getNom());
+        lblPassage->setText(ancien + " a fini son tour.\n\nPasse l'ordinateur à " + suivant + ".");
+        btnJoueurSuivant->setText("C'est moi, " + suivant + " : je commence mon tour");
+        pages->setCurrentIndex(1);
+        return;
+    }
+
+    rafraichirTout();
+
     if (partie.getPhase() == Phase::TERMINEE) {
         VueFinPartie fenetreFin(partie, this);
         fenetreFin.exec();
-
-        if (fenetreFin.isNouvellePartie()) {
+        if (fenetreFin.isNouvellePartie())
             emit retourAccueil();
-            return;
-        }
     }
 }
 
 void VuePartie::gererPiocheVisible(TypePioche type, int index) {
+    const int joueurAvant = partie.getIndexJoueurCourant();
+    const int scoreTyborAvant = scoreTybor();
     try {
-        int scoreAvant = 0;
-        if (partie.getNbAdversaires() > 0) {
-            scoreAvant = partie.getAdversaire(0).getScore();
-        }
         partie.piocherVisible(type, index);
-        //sauvegarde automatique après chaque tour complet, sinon suppression
-        if (partie.getPhase() != Phase::TERMINEE) {
-            partie.sauvegarder("sauvegarde.json");
-        } else {
-            Partie::supprimerSauvegarde("sauvegarde.json");
-        }
-        rafraichirTout();
-        afficherTourTybor(scoreAvant);
     } catch (const std::exception& e) {
         QMessageBox::warning(this, "Action impossible", e.what());
+        return;
     }
+    apresAction(joueurAvant, scoreTyborAvant);
 }
 
 void VuePartie::gererPiocheSommet(TypePioche type) {
+    const int joueurAvant = partie.getIndexJoueurCourant();
+    const int scoreTyborAvant = scoreTybor();
     try {
-        int scoreAvant = 0;
-        if (partie.getNbAdversaires() > 0) {
-            scoreAvant = partie.getAdversaire(0).getScore();
-        }
         partie.piocherSommet(type);
-        //sauvegarde automatique après chaque tour complet, sinon suppression
-        if (partie.getPhase() != Phase::TERMINEE) {
-            partie.sauvegarder("sauvegarde.json");
-        } else {
-            Partie::supprimerSauvegarde("sauvegarde.json");
-        }
-        rafraichirTout();
-        afficherTourTybor(scoreAvant);
     } catch (const std::exception& e) {
         QMessageBox::warning(this, "Action impossible", e.what());
+        return;
     }
+    apresAction(joueurAvant, scoreTyborAvant);
 }
 
 

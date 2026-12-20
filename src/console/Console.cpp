@@ -241,7 +241,6 @@ void jouerPioche(std::istream& in, std::ostream& out, Partie& partie) {
 }
 
 std::vector<std::string> saisirJoueurs(std::istream& in, std::ostream& out, bool& tyborDifficile) {
-    out << "Bienvenue dans Codex Naturalis !\n\n";
     const int nombre = lireEntier(in, out, "Combien de joueurs ? (1 = solo contre Tybor, 2 a 4)", 1, 4);
 
     std::vector<std::string> noms;
@@ -328,48 +327,86 @@ void afficherResultats(std::ostream& out, const Partie& partie) {
     }
 }
 
+// Nom du fichier de sauvegarde, le même que pour l'interface Qt
+const std::string fichierSauvegarde = "sauvegarde.json";
+
+// Au lancement : reprendre la partie sauvegardée ou en commencer une nouvelle.
+// Renvoie la partie à jouer, que l'appelant doit détruire avec delete.
+Partie* ouvrirPartie(std::istream& in, std::ostream& out) {
+    if (Partie::sauvegardeExiste(fichierSauvegarde)) {
+        out << "Une partie sauvegardee a ete trouvee.\n";
+        const int choix = lireEntier(in, out, "Voulez-vous la reprendre ? (1 = reprendre, 2 = l'abandonner et commencer une nouvelle partie)", 1, 2);
+        if (choix == 1) {
+            try {
+                // en solo, il faut redonner un Tybor à la partie (son score est dans la sauvegarde)
+                Participant* adversaire = nullptr;
+                if (Partie::sauvegardeEnSolo(fichierSauvegarde))
+                    adversaire = new Tybor();
+                return Partie::charger(fichierSauvegarde, adversaire);
+            } catch (const std::exception& erreur) {
+                out << "Impossible de reprendre la partie : " << erreur.what() << "\nOn commence une nouvelle partie.\n\n";
+            }
+        }
+        Partie::supprimerSauvegarde(fichierSauvegarde);
+    }
+
+    bool tyborDifficile = false;
+    const std::vector<std::string> noms = saisirJoueurs(in, out, tyborDifficile);
+
+    // L'interface choisit l'adversaire du mode solo : pour une autre IA, changer seulement cette ligne
+    Participant* adversaire = nullptr;
+    if (noms.size() == 1)
+        adversaire = new Tybor(tyborDifficile);
+    return new Partie(noms, adversaire);   // Partie détruira l'adversaire
+}
+
 }
 
 namespace Console {
 
 // Boucle principale : pose puis pioche jusqu'à la phase TERMINEE. Flux injectés (in/out) pour rester testable.
 void lancer(std::istream& in, std::ostream& out) {
+    out << "Bienvenue dans Codex Naturalis !\n\n";
+    Partie* partie = nullptr;
     try {
-        bool tyborDifficile = false;
-        const std::vector<std::string> noms = saisirJoueurs(in, out, tyborDifficile);
-
-        // L'interface choisit l'adversaire du mode solo : pour une autre IA, changer seulement cette ligne
-        Participant* adversaire = nullptr;
-        if (noms.size() == 1)
-            adversaire = new Tybor(tyborDifficile);
-        Partie partie(noms, adversaire);   // Partie détruira l'adversaire
+        partie = ouvrirPartie(in, out);
         out << '\n';
         Affichage::afficherLegende(out);
-        miseEnPlace(in, out, partie);
-
-        if (partie.getNbJoueurs() > 1) {
-            masquerEcran(out);
-            attendre(in, out, partie.getJoueurCourant().getNom() + " commence. Appuyez sur Entree.");
+        if (partie->getPhase() == Phase::MISE_EN_PLACE) {
+            miseEnPlace(in, out, *partie);
+            partie->sauvegarder(fichierSauvegarde);   // la mise en place est faite : on peut déjà reprendre
+            if (partie->getNbJoueurs() > 1) {
+                masquerEcran(out);
+                attendre(in, out, partie->getJoueurCourant().getNom() + " commence. Appuyez sur Entree.");
+            }
         }
 
-        while (partie.getPhase() != Phase::TERMINEE) {
-            if (partie.getPhase() == Phase::POSE) {
-                afficherEtat(out, partie);
-                jouerPose(in, out, partie);
-            } else if (partie.getPhase() == Phase::PIOCHE) {
-                jouerPioche(in, out, partie);
+        while (partie->getPhase() != Phase::TERMINEE) {
+            if (partie->getPhase() == Phase::POSE) {
+                // début d'un tour : on sauvegarde pour pouvoir reprendre ici plus tard
+                partie->sauvegarder(fichierSauvegarde);
+                afficherEtat(out, *partie);
+                jouerPose(in, out, *partie);
+            } else if (partie->getPhase() == Phase::PIOCHE) {
+                jouerPioche(in, out, *partie);
             } else {
                 break;
             }
         }
 
-        if (partie.getPhase() == Phase::TERMINEE)
-            afficherResultats(out, partie);
+        if (partie->getPhase() == Phase::TERMINEE) {
+            Partie::supprimerSauvegarde(fichierSauvegarde);   // plus rien à reprendre
+            afficherResultats(out, *partie);
+        }
     } catch (const Abandon&) {
-        out << "\nLa partie a ete abandonnee.\n";
+        out << "\nLa partie a ete interrompue.";
+        if (Partie::sauvegardeExiste(fichierSauvegarde))
+            out << " Elle est sauvegardee : vous pourrez la reprendre au prochain lancement.";
+        out << '\n';
     } catch (const std::exception& erreur) {
         out << "\nErreur : " << erreur.what() << '\n';
     }
+    delete partie;
 }
 
 }

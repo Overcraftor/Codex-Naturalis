@@ -3,10 +3,9 @@
 #include "players/Joueur.h"
 #include "cards/Carte.h"
 #include "scoring/Objectif.h"
-#include <algorithm> // std::shuffle, std::sort, std::is_permutation
+#include <algorithm> // std::shuffle, std::sort
 #include <filesystem> // pour supprimer le fichier de sauvegarde
 #include <fstream>   // pour lire et écrire le fichier de sauvegarde
-#include <memory>    // std::unique_ptr
 #include <random>    // std::random_device, std::mt19937
 #include <stdexcept> // les exceptions
 #include <nlohmann/json.hpp> // pour manipuler des fichiers json (pour la sauvegarde)
@@ -332,6 +331,10 @@ bool Partie::isAdversaireBattu() const {
 
 // ===== Sauvegarde / chargement =====
 
+// Dans la sauvegarde, une carte ou un objectif est écrit par son id.
+// Ces fonctions template marchent pour tous les types qui ont getId() (cartes, objectifs).
+
+// liste d'éléments -> liste de leurs id
 template <typename T>
 static std::vector<int> versIds(const std::vector<const T*>& elements) {
     std::vector<int> ids;
@@ -341,6 +344,7 @@ static std::vector<int> versIds(const std::vector<const T*>& elements) {
     return ids;
 }
 
+// retrouve l'élément qui a cet id (exception si aucun)
 template <typename T>
 static const T* trouverParId(const std::vector<const T*>& elements, int id) {
     for (const T* element : elements) {
@@ -349,6 +353,7 @@ static const T* trouverParId(const std::vector<const T*>& elements, int id) {
     throw std::runtime_error("Sauvegarde invalide : identifiant inconnu (" + std::to_string(id) + ").");
 }
 
+// liste d'id lue dans la sauvegarde -> liste d'éléments
 template <typename T>
 static std::vector<const T*> depuisIds(const std::vector<const T*>& elements, const json& ids) {
     std::vector<const T*> resultat;
@@ -358,11 +363,15 @@ static std::vector<const T*> depuisIds(const std::vector<const T*>& elements, co
     return resultat;
 }
 
+// remet les éléments dans l'ordre de la sauvegarde (ex. cartes de départ mélangées)
 template <typename T>
 static void reordonner(std::vector<const T*>& elements, const json& ordre) {
-    const std::vector<int> ids = versIds(elements);
-    const std::vector<int> nouveauxIds = ordre.get<std::vector<int>>();
-    if (!std::is_permutation(ids.begin(), ids.end(), nouveauxIds.begin(), nouveauxIds.end())) {
+    // on vérifie que la sauvegarde contient exactement les mêmes éléments, dans un autre ordre
+    std::vector<int> ids = versIds(elements);
+    std::vector<int> nouveauxIds = ordre.get<std::vector<int>>();
+    std::sort(ids.begin(), ids.end());
+    std::sort(nouveauxIds.begin(), nouveauxIds.end());
+    if (ids != nouveauxIds) {
         throw std::runtime_error("Sauvegarde invalide : cartes ou objectifs manquants.");
     }
     elements = depuisIds(elements, ordre);
@@ -387,6 +396,7 @@ static bool poseeAvant(const Placement& a, const Placement& b) {
     return a.ordre < b.ordre;
 }
 
+// les cartes sont écrites dans l'ordre de pose, pour pouvoir les reposer pareil au chargement
 static json manuscritVersJson(const Manuscrit& manuscrit) {
     std::vector<Placement> placements;
     for (const auto& [coords, placement] : manuscrit.getGrille()) {
@@ -438,7 +448,7 @@ void Partie::sauvegarder(const std::string& fichier) const {
     }
 
     std::ofstream flux(fichier);
-    flux << j.dump(4, ' ', false, json::error_handler_t::replace);
+    flux << j.dump(4);   // 4 espaces d'indentation pour que le fichier reste lisible
     flux.close();
     if (!flux) {
         throw std::runtime_error("Impossible d'écrire la sauvegarde : " + fichier);
@@ -468,6 +478,7 @@ static void restaurerParticipant(Participant& participant, const json& j,
     participant.restaurer(j.at("score"), depuisIds(objectifs, j.at("objectifs")), depuisIds(cartes, j.at("cartes")));
 }
 
+// repose les cartes une par une : la première est la carte de départ
 static void restaurerManuscrit(Joueur& joueur, const json& j,
                                const std::vector<const CarteDepart*>& cartesDepart,
                                const std::vector<const CartePiochable*>& cartes) {
@@ -483,68 +494,89 @@ static void restaurerManuscrit(Joueur& joueur, const json& j,
 }
 
 Partie* Partie::charger(const std::string& fichier, Participant* adversaire) {
-    std::unique_ptr<Participant> gardienAdversaire(adversaire);
-
+    json j;
     try {
-        const json j = lireSauvegarde(fichier);
+        j = lireSauvegarde(fichier);
+    } catch (const json::exception&) {
+        delete adversaire;
+        throw std::runtime_error("Sauvegarde invalide : le fichier n'est pas un JSON correct.");
+    } catch (const std::runtime_error&) {
+        delete adversaire;   // fichier absent
+        throw;
+    }
 
-        const bool solo = j.at("mode").get<GameMode>() == GameMode::SOLO;
-        if (solo != (adversaire != nullptr)) {
-            throw std::runtime_error(solo ? "Cette sauvegarde est une partie solo : il faut un adversaire."
-                                          : "Cette sauvegarde est une partie multijoueur : pas d'adversaire.");
-        }
+    const bool solo = j.value("mode", GameMode::MULTIPLAYER) == GameMode::SOLO;
+    if (solo != (adversaire != nullptr)) {
+        delete adversaire;
+        throw std::runtime_error(solo ? "Cette sauvegarde est une partie solo : il faut un adversaire."
+                                      : "Cette sauvegarde est une partie multijoueur : pas d'adversaire.");
+    }
 
-        std::vector<std::string> noms;
+    std::vector<std::string> noms;
+    try {
         for (const json& jJoueur : j.at("joueurs")) {
             noms.push_back(jJoueur.at("nom").get<std::string>());
         }
-        std::unique_ptr<Partie> partie(new Partie(noms, gardienAdversaire.release()));
+    } catch (const json::exception&) {
+        delete adversaire;
+        throw std::runtime_error("Sauvegarde invalide : liste des joueurs illisible.");
+    }
 
-        reordonner(partie->cartesDepart, j.at("ordreCartesDepart"));
-        reordonner(partie->objectifs, j.at("ordreObjectifs"));
-        partie->objectifsCommuns = { partie->objectifs[0], partie->objectifs[1] };
+    // à partir d'ici, c'est la Partie qui détruit l'adversaire
+    Partie* partie = new Partie(noms, adversaire);
+    try {
+        partie->restaurer(j);
+    } catch (const json::exception& erreur) {
+        delete partie;
+        throw std::runtime_error(std::string("Sauvegarde invalide : ") + erreur.what());
+    } catch (const std::exception&) {
+        delete partie;
+        throw;
+    }
+    return partie;
+}
 
-        restaurerPioche(partie->piocheRessource, j.at("piocheRessource"), partie->cartesRessources);
-        restaurerPioche(partie->piocheDorure, j.at("piocheDorure"), partie->cartesDorures);
+// Remet la partie dans l'état décrit par la sauvegarde (appelée par charger)
+void Partie::restaurer(const json& j) {
+    reordonner(cartesDepart, j.at("ordreCartesDepart"));
+    reordonner(objectifs, j.at("ordreObjectifs"));
+    objectifsCommuns = { objectifs[0], objectifs[1] };
 
-        std::vector<const CartePiochable*> cartes = partie->cartesRessources;
-        cartes.insert(cartes.end(), partie->cartesDorures.begin(), partie->cartesDorures.end());
+    restaurerPioche(piocheRessource, j.at("piocheRessource"), cartesRessources);
+    restaurerPioche(piocheDorure, j.at("piocheDorure"), cartesDorures);
 
-        for (std::size_t i = 0; i < partie->joueurs.size(); i++) {
-            const json& jJoueur = j.at("joueurs").at(i);
-            restaurerParticipant(*partie->joueurs[i], jJoueur, partie->objectifs, cartes);
-            restaurerManuscrit(*partie->joueurs[i], jJoueur.at("manuscrit"), partie->cartesDepart, cartes);
-        }
-        for (std::size_t i = 0; i < partie->adversaires.size(); i++) {
-            restaurerParticipant(*partie->adversaires[i], j.at("adversaires").at(i), partie->objectifs, cartes);
-        }
+    // les cartes d'une main ou de Tybor peuvent être des ressources ou des dorures
+    std::vector<const CartePiochable*> cartes = cartesRessources;
+    cartes.insert(cartes.end(), cartesDorures.begin(), cartesDorures.end());
 
-        partie->phase = j.at("phase").get<Phase>();
-        if (partie->phase < Phase::MISE_EN_PLACE || partie->phase > Phase::TERMINEE) {
-            throw std::runtime_error("Sauvegarde invalide : phase inconnue.");
-        }
-        partie->joueurCourant = j.at("joueurCourant");
-        partie->verifierIndexJoueur(partie->joueurCourant);
-        partie->finDeclenchee = j.at("finDeclenchee");
-        partie->toursDeTableRestants = j.at("toursDeTableRestants");
+    for (size_t i = 0; i < joueurs.size(); i++) {
+        const json& jJoueur = j.at("joueurs").at(i);
+        restaurerParticipant(*joueurs[i], jJoueur, objectifs, cartes);
+        restaurerManuscrit(*joueurs[i], jJoueur.at("manuscrit"), cartesDepart, cartes);
+    }
+    for (size_t i = 0; i < adversaires.size(); i++) {
+        restaurerParticipant(*adversaires[i], j.at("adversaires").at(i), objectifs, cartes);
+    }
 
-        if (partie->phase != Phase::MISE_EN_PLACE) {
-            for (const Joueur* joueur : partie->joueurs) {
-                if (joueur->getManuscrit().getGrille().empty() || joueur->getObjectifs().empty()) {
-                    throw std::runtime_error("Sauvegarde invalide : mise en place incomplète.");
-                }
+    phase = j.at("phase").get<Phase>();
+    if (phase < Phase::MISE_EN_PLACE || phase > Phase::TERMINEE) {
+        throw std::runtime_error("Sauvegarde invalide : phase inconnue.");
+    }
+    joueurCourant = j.at("joueurCourant");
+    verifierIndexJoueur(joueurCourant);
+    finDeclenchee = j.at("finDeclenchee");
+    toursDeTableRestants = j.at("toursDeTableRestants");
+
+    if (phase != Phase::MISE_EN_PLACE) {
+        for (const Joueur* joueur : joueurs) {
+            if (joueur->getManuscrit().getGrille().empty() || joueur->getObjectifs().empty()) {
+                throw std::runtime_error("Sauvegarde invalide : mise en place incomplète.");
             }
         }
+    }
 
-        if (partie->phase == Phase::TERMINEE) {
-            partie->calculerResultats();
-        }
-
-        return partie.release();
-    } catch (const std::runtime_error&) {
-        throw;
-    } catch (const std::exception& erreur) {
-        throw std::runtime_error(std::string("Sauvegarde invalide : ") + erreur.what());
+    if (phase == Phase::TERMINEE) {
+        calculerResultats();
     }
 }
 
