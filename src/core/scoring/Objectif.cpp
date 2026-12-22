@@ -123,8 +123,7 @@ bool ObjectifMotif::favorise(const CartePiochable& carte) const
 }
 
 
-// ===== Descriptions (toString) =====
-
+// descriptions (toString)
 void Objectif::afficher(std::ostream& f) const {
     f << points << " pts " << toString() << '\n';
 }

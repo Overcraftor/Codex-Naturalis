@@ -20,7 +20,7 @@ enum class Phase { MISE_EN_PLACE, POSE, PIOCHE, TERMINEE };
 enum class TypePioche { RESSOURCE, DORURE };
  
 class Partie {
-    // ----- Cartes et objectifs -----
+    // cartes et objectifs
     std::vector<const CartePiochable*> cartesRessources;
     std::vector<const CartePiochable*> cartesDorures;
     std::vector<const CarteDepart*> cartesDepart;
@@ -29,7 +29,7 @@ class Partie {
     PiocheRessource piocheRessource;
     PiocheDorure piocheDorure;
  
-    // ----- Participants -----
+    // participants
     GameMode mode;
     std::vector<Joueur*> joueurs;   // joueurs humains, créés avec new, détruits dans ~Partie
     // adversaires automatiques (Tybor en solo, vide en multijoueur), détruits dans ~Partie
@@ -37,16 +37,16 @@ class Partie {
  
     std::vector<const Objectif*> objectifsCommuns; 
  
-    // ----- Avancement -----
+    // avancement
     Phase phase;
     int joueurCourant;
     bool finDeclenchee;         // 20 points atteints ou pioches vides
     int toursDeTableRestants;
  
-    // ----- Résultats (remplis à la fin) -----
+    // résultats (remplis à la fin)
     std::vector<ScoreFinal> scoresFinaux;   // même index que "joueurs"
  
-    // ----- Outils internes -----
+    // outils internes
     void verifierPhase(Phase attendue) const;
     void verifierIndexJoueur(int indexJoueur) const;
     Pioche& getPioche(TypePioche type);
@@ -67,19 +67,19 @@ public:
     Partie(const Partie&) = delete;
     Partie& operator=(const Partie&) = delete;
  
-    // ----- Mise en place (phase MISE_EN_PLACE) -----
+    // mise en place (phase MISE_EN_PLACE)
     const CarteDepart& getCarteDepart(int indexJoueur) const;
     const Objectif& getObjectifPropose(int indexJoueur, int choix) const;  // choix : 0 ou 1
     void choisirFaceDepart(int indexJoueur, bool recto);
     void choisirObjectifSecret(int indexJoueur, int choix);
     void commencer();
  
-    // ----- Actions du joueur courant -----
+    // actions du joueur courant
     void poser(int indexMain, bool recto, int x, int y);    // phase POSE
     void piocherVisible(TypePioche type, int index);        // phase PIOCHE
     void piocherSommet(TypePioche type);                    // phase PIOCHE
  
-    // ----- Consultation (pour l'affichage) -----
+    // consultation (pour l'affichage)
     Phase getPhase() const { return phase; }
     GameMode getMode() const { return mode; }
     bool isFinDeclenchee() const { return finDeclenchee; }
@@ -93,7 +93,7 @@ public:
     const Pioche& getPiocheDorure() const { return piocheDorure; }
     const std::vector<const Objectif*>& getObjectifsCommuns() const { return objectifsCommuns; }
  
-    // ----- Résultats (phase TERMINEE) -----
+    // résultats (phase TERMINEE)
     const std::vector<ScoreFinal>& getScoresFinaux() const;
     std::vector<int> getClassement() const;   // index des joueurs, du 1er au dernier
     std::vector<int> getGagnants() const;     // plusieurs index en cas d'égalité parfaite
@@ -101,7 +101,7 @@ public:
     const Participant& getMeilleurAdversaire() const;
     bool isAdversaireBattu() const;
 
-    // ----- Sauvegarde / chargement -----
+    // sauvegarde / chargement
     // Écrit toute la partie dans un fichier JSON (possible dans n'importe quelle phase)
     void sauvegarder(const std::string& fichier) const;
     static bool sauvegardeExiste(const std::string& fichier);

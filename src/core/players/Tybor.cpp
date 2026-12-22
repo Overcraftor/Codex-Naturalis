@@ -57,7 +57,7 @@ void Tybor::resoudreColonne(size_t indexColonne, Pioche& piocheRessource, Pioche
     if (carteDor != nullptr) {
         const int ptsDor = carteDor->getRecto().getValeurPoints();
 
-        // 1 - Tybor possède les ressources demandées par la carte Dorure -> il marque ses points
+        // 1 - Tybor possède les ressources demandées par la carte Dorure : il marque ses points
         if (possedeRessourcesPour(carteDor->getRecto())) {
             piocheDorure.piocher(static_cast<int>(indexColonne));
             if (ptsDor > 0) {
@@ -67,7 +67,7 @@ void Tybor::resoudreColonne(size_t indexColonne, Pioche& piocheRessource, Pioche
             return;
         }
 
-        // 2 - La carte Dorure rapporte 5 points ou correspond à un objectif commun -> il la prend face verso
+        // 2 - La carte Dorure rapporte 5 points ou correspond à un objectif commun : il la prend face verso
         if (ptsDor == 5 || correspondAUnObjectifCommun(*carteDor)) {
             const CartePiochable* prise = piocheDorure.piocher(static_cast<int>(indexColonne));
             cartesCollectees.push_back(prise);

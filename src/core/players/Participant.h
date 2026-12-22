@@ -40,7 +40,7 @@ public:
     // ce qu'a fait le participant à son dernier tour (vide pour un joueur humain)
     virtual std::string decrireDernierTour() const { return ""; }
 
-    // ----- Sauvegarde / chargement -----
+    // sauvegarde / chargement
     // cartes du participant : la main d'un joueur ou les cartes collectées par Tybor
     virtual std::vector<const CartePiochable*> getCartes() const { return {}; }
     // Remplace l'état du participant par celui de la sauvegarde

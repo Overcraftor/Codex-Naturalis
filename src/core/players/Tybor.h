@@ -27,7 +27,7 @@ public:
     explicit Tybor(bool modeDifficile = false);
     ~Tybor() override = default;
 
-    // Getters 
+    // getters
     const std::vector<const CartePiochable*>& getCartesCollectees() const { return cartesCollectees; }
     int getNbCartesRegne(Resource regne) const;
 

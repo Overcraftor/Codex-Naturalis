@@ -13,8 +13,7 @@
 
 using json = nlohmann::json;
 
-// ===== Construction / destruction =====
-
+// construction / destruction
 Partie::Partie(const std::vector<std::string>& nomsJoueurs, Participant* adversaire)
     : cartesRessources(GameFactory::genererCartesRessources()),
       cartesDorures(GameFactory::genererCartesDorures()),
@@ -93,8 +92,7 @@ void Partie::libererTout() {
     objectifs.clear();
 }
 
-// ===== Outils internes =====
-
+// outils internes
 void Partie::verifierPhase(Phase attendue) const {
     if (phase != attendue) {
         throw std::logic_error("Phase incorrecte pour cette action.");
@@ -112,8 +110,7 @@ Pioche& Partie::getPioche(TypePioche type) {
     else return piocheDorure;
 }
 
-// ===== Mise en place =====
-
+// mise en place
 const CarteDepart& Partie::getCarteDepart(int indexJoueur) const {
     verifierIndexJoueur(indexJoueur);
     return *cartesDepart[indexJoueur];
@@ -161,8 +158,7 @@ void Partie::commencer() {
     phase = Phase::POSE;
 }
 
-// ===== Actions du joueur courant =====
-
+// actions du joueur courant
 void Partie::poser(int indexMain, bool recto, int x, int y) {
     verifierPhase(Phase::POSE);
     joueurs[joueurCourant]->jouerCarte(indexMain, recto, x, y); // lève une exception si la pose est invalide
@@ -191,8 +187,7 @@ void Partie::piocherSommet(TypePioche type) {
     finirTour();
 }
 
-// ===== Fin de tour et fin de partie =====
-
+// fin de tour et fin de partie
 void Partie::finirTour() {
     for (auto& ia : adversaires)
         ia->jouerTour(piocheRessource, piocheDorure);
@@ -248,8 +243,7 @@ void Partie::calculerResultats() {
     }
 }
 
-// ===== Consultation =====
-
+// consultation
 int Partie::getNbJoueurs() const {
     return static_cast<int>(joueurs.size());
 }
@@ -271,8 +265,7 @@ const Participant& Partie::getAdversaire(int index) const {
 }
 
 
-// ===== Résultats (phase TERMINEE uniquement) =====
-
+// résultats (phase TERMINEE uniquement)
 const std::vector<ScoreFinal>& Partie::getScoresFinaux() const {
     verifierPhase(Phase::TERMINEE);
     return scoresFinaux;
@@ -310,8 +303,7 @@ std::vector<int> Partie::getGagnants() const {
     return gagnants;
 }
 
-// ===== Mode solo =====
-
+// mode solo
 const Participant& Partie::getMeilleurAdversaire() const {
     verifierPhase(Phase::TERMINEE);
     if (adversaires.empty()) {
@@ -329,12 +321,11 @@ bool Partie::isAdversaireBattu() const {
     return scoresFinaux[0].total() > getMeilleurAdversaire().calculerScoreFinal();
 }
 
-// ===== Sauvegarde / chargement =====
-
+// sauvegarde / chargement
 // Dans la sauvegarde, une carte ou un objectif est écrit par son id.
 // ces fonctions marchent pour les cartes et les objectifs (tout ce qui a getId())
 
-// liste d'éléments -> liste de leurs id
+// renvoie les id d'une liste d'éléments
 template <typename T>
 static std::vector<int> versIds(const std::vector<const T*>& elements) {
     std::vector<int> ids;
@@ -353,7 +344,7 @@ static const T* trouverParId(const std::vector<const T*>& elements, int id) {
     throw std::runtime_error("Sauvegarde invalide : identifiant inconnu (" + std::to_string(id) + ").");
 }
 
-// liste d'id lue dans la sauvegarde -> liste d'éléments
+// retrouve les éléments à partir des id de la sauvegarde
 template <typename T>
 static std::vector<const T*> depuisIds(const std::vector<const T*>& elements, const json& ids) {
     std::vector<const T*> resultat;
