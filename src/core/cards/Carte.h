@@ -25,7 +25,7 @@ public:
     const Face& getRecto() const;
     const Face& getVerso() const;
 
-    // Chaque type de carte se décrit lui-même : pas besoin de tester son type avec dynamic_cast
+    // redéfinies dans chaque type de carte
     virtual std::string getType() const = 0;                     // "Ressource", "Dorure", "Depart"
     virtual Resource getRegne() const { return Resource::AUCUNE; } // la carte de départ n'a pas de règne
 };

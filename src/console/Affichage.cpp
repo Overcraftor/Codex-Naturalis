@@ -17,7 +17,7 @@
 
 namespace {
 
-// largeur intérieure d'un cadre : trois cadres côte à côte tiennent largement en 100 colonnes
+// largeur intérieure d'un cadre (3 cadres tiennent en 100 colonnes)
 constexpr size_t LARGEUR_CARTE = 21;
 constexpr size_t PAR_LIGNE = 3;
 
@@ -31,7 +31,7 @@ std::string nomObjet(const Object o) {
     return o == Object::AUCUN ? "???" : getInfoObjet(o).abreviation;
 }
 
-// Complète avec des espaces jusqu'à la largeur n (ne tronque jamais).
+// complète avec des espaces jusqu'à la largeur n
 std::string completer(const std::string& s, const size_t n) {
     return s.size() >= n ? s : s + std::string(n - s.size(), ' ');
 }
@@ -51,7 +51,7 @@ std::string texteCoin(const Coin& coin) {
     return "...";
 }
 
-// getType() et getRegne() sont virtuelles : pas besoin de connaître la classe de la carte
+// getType() et getRegne() sont virtuelles
 std::string typeCarte(const Carte& carte) {
     return carte.getType();
 }
@@ -82,8 +82,8 @@ std::string texteCout(const std::vector<Resource>& cout) {
     return texte;
 }
 
-// Un coin est recouvert si la carte voisine en diagonale a été posée APRÈS celle-ci (ordre plus grand) ;
-// repère : x vers la droite, y vers le haut, donc HG = (-1,+1), HD = (+1,+1), BG = (-1,-1), BD = (+1,-1).
+// un coin est recouvert si la carte en diagonale a été posée après celle-ci
+// HG = (-1,+1), HD = (+1,+1), BG = (-1,-1), BD = (+1,-1)
 bool coinRecouvert(const Manuscrit& manuscrit, const Placement& p, const PositionCoin pos) {
     int dx = 0;
     int dy = 0;
@@ -103,8 +103,7 @@ std::string nomCarte(const Carte& carte) {
     return regne.empty() ? typeCarte(carte) : typeCarte(carte) + " " + regne;
 }
 
-// Dessine une face dans un cadre de 6 lignes ; manuscrit/placement ne sont fournis que pour une carte posée,
-// afin de noter ### sur ses coins recouverts.
+// dessine une face dans un cadre de 6 lignes (manuscrit et placement servent à marquer ### sur les coins recouverts)
 Bloc dessinerCarte(const Carte& carte, const bool recto, const Manuscrit* manuscrit = nullptr, const Placement* placement = nullptr) {
     const Face& face = recto ? carte.getRecto() : carte.getVerso();
     const std::string bord = "+" + std::string(LARGEUR_CARTE, '-') + "+";
@@ -118,7 +117,7 @@ Bloc dessinerCarte(const Carte& carte, const bool recto, const Manuscrit* manusc
         return "|" + coin(gauche) + std::string(LARGEUR_CARTE - 6, ' ') + coin(droite) + "|";
     };
 
-    // une seule ligne sous le titre : le coût (recto doré) et le centre (verso) ne se présentent jamais ensemble
+    // une ligne sous le titre : le coût (recto doré) ou le centre (verso)
     std::string detail = texteCout(face.getCout());
     const std::string centre = listeRessources(face.getCentre());
     if (detail.empty() && !centre.empty())
@@ -215,7 +214,7 @@ void afficherManuscrit(std::ostream& out, const Manuscrit& manuscrit) {
         return;
     }
 
-    // Affichage en liste par ordre de pose (et non en grille 2D) : plus lisible dans une console.
+    // liste par ordre de pose, plus lisible qu'une grille en console
     std::vector<Placement> placements;
     for (const auto& [coords, placement] : grille)
         placements.push_back(placement);
@@ -242,7 +241,7 @@ void afficherInventaire(std::ostream& out, const Manuscrit& manuscrit) {
     out << '\n';
 }
 
-// Chaque objectif se décrit lui-même (Objectif::afficher appelle toString, redéfinie par chaque type)
+// Objectif::afficher appelle toString(), redéfinie par chaque type
 void afficherObjectif(std::ostream& out, const Objectif& objectif) {
     objectif.afficher(out);
 }

@@ -18,7 +18,7 @@
 #include "vuescores.h"
 #include "vueobjectifs.h"
 
-// Fenêtre principale du jeu : affiche le plateau, la main, les pioches, les scores et les objectifs du joueur pendant son tour
+// Fenêtre principale du jeu (plateau, main, pioches, scores et objectifs)
 class VuePartie : public QWidget {
     Q_OBJECT
 public:

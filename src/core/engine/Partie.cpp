@@ -28,13 +28,13 @@ Partie::Partie(const std::vector<std::string>& nomsJoueurs, Participant* adversa
       finDeclenchee(false),
       toursDeTableRestants(0)
 {
-    // On garde l'adversaire tout de suite : libererTout() le détruira si une exception est levée
+    // on garde l'adversaire tout de suite pour pouvoir le libérer en cas d'erreur
     if (adversaire != nullptr) {
         adversaires.push_back(adversaire);
     }
 
     if (nomsJoueurs.empty() || nomsJoueurs.size() > 4) {
-        libererTout(); // le destructeur ne sera pas appelé si le constructeur lève une exception
+        libererTout(); // le destructeur n'est pas appelé si le constructeur échoue
         throw std::invalid_argument("Il faut entre 1 et 4 joueurs.");
     }
     if ((nomsJoueurs.size() == 1) != (adversaire != nullptr)) {
@@ -182,7 +182,7 @@ void Partie::piocherVisible(TypePioche type, int index) {
 
 void Partie::piocherSommet(TypePioche type) {
     verifierPhase(Phase::PIOCHE);
-    // On teste la réserve : si elle est vide, Pioche::piocherSommet renvoie nullptr sans prévenir
+    // si la réserve est vide, piocherSommet renvoie nullptr
     Pioche& pioche = getPioche(type);
     if (pioche.getNbReserve() == 0) {
         throw std::logic_error("La pioche est vide.");
@@ -332,7 +332,7 @@ bool Partie::isAdversaireBattu() const {
 // ===== Sauvegarde / chargement =====
 
 // Dans la sauvegarde, une carte ou un objectif est écrit par son id.
-// Ces fonctions template marchent pour tous les types qui ont getId() (cartes, objectifs).
+// ces fonctions marchent pour les cartes et les objectifs (tout ce qui a getId())
 
 // liste d'éléments -> liste de leurs id
 template <typename T>

@@ -4,7 +4,7 @@
 class Manuscrit;
 struct Placement;
 
-// Règle de points d'une carte dorure, appliquée une seule fois, au moment où la carte est posée (recto).
+// Points d'une carte dorure, gagnés une seule fois quand elle est posée recto
 class RegleDePoints {
 protected:
     int valeur;

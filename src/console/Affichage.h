@@ -9,7 +9,7 @@ class Manuscrit;
 class Objectif;
 class Pioche;
 
-// Rendu texte (console) des cartes, pioches, manuscrit et objectifs ; ne modifie jamais l'état du jeu.
+// Affichage console des cartes, pioches, manuscrit et objectifs
 namespace Affichage {
 
 void afficherCarte(std::ostream& out, const Carte& carte, bool recto);

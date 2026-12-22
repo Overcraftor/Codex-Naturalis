@@ -24,10 +24,10 @@ public:
     virtual bool favorise(const CartePiochable& carte) const = 0;
 
     // Description de la condition, sans les points (ex. "par lot de 3 VEG").
-    // Chaque type d'objectif la redéfinit : les interfaces n'ont pas à connaître les types.
+    // redéfinie par chaque type d'objectif
     virtual std::string toString() const = 0;
 
-    // Template Method : la partie commune (les points) est écrite ici, la partie qui change vient de toString()
+    // affiche les points puis la description donnée par toString()
     void afficher(std::ostream& f) const;
 
     int getPoints() const { return points; }

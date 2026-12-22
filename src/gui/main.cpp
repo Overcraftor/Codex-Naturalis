@@ -10,7 +10,7 @@
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
 
-    // même apparence partout (Windows, Mac, Linux, mode sombre) : fond blanc et texte noir
+    // fond blanc et texte noir sur tous les systèmes
     app.setStyle(QStyleFactory::create("Fusion"));
     QPalette palette;
     palette.setColor(QPalette::Window, Qt::white);
@@ -24,7 +24,7 @@ int main(int argc, char *argv[]) {
     app.setPalette(palette);
     const std::string fichierSave = "sauvegarde.json";
 
-    //boucle principale : permet de revenir à l'écran d'accueil pour relancer une partie
+    //boucle pour revenir à l'accueil après une partie
     bool rejouer = true;
     while (rejouer) {
         rejouer = false;

@@ -19,7 +19,7 @@
 
 namespace {
 
-// Levée quand le joueur tape "q" ou que l'entrée se termine : remonte jusqu'à Console::lancer pour quitter proprement.
+// levée quand le joueur tape "q" : on la rattrape dans lancer() pour quitter
 class Abandon : public std::exception {};
 
 // Une option de pioche proposée au joueur : carte visible (index) ou sommet du paquet (face cachée).
@@ -78,8 +78,7 @@ std::string abreviationRegne(const Resource r) {
     return r == Resource::AUCUNE ? "???" : getInfoRegne(r).abreviation;
 }
 
-// Liste les cases où la carte peut être posée : on ne teste que la boîte englobante du manuscrit élargie
-// d'une case (une nouvelle carte touche forcément en diagonale une carte existante), de haut en bas (y décroissant).
+// cases où la carte peut être posée : on teste le manuscrit + une case autour, de haut en bas
 std::vector<std::pair<int, int>> emplacementsPossibles(const Manuscrit& manuscrit, const Carte& carte, const bool recto) {
     std::vector<std::pair<int, int>> emplacements;
     const auto& grille = manuscrit.getGrille();
@@ -153,7 +152,7 @@ void afficherEtat(std::ostream& out, const Partie& partie) {
     Affichage::afficherRappel(out);
 }
 
-// Après la fin d'un tour, chaque adversaire automatique décrit ce qu'il a fait (méthode virtuelle de Participant).
+// à la fin d'un tour, chaque adversaire automatique dit ce qu'il a fait
 void afficherTourAdversaires(std::ostream& out, const Partie& partie) {
     for (int i = 0; i < partie.getNbAdversaires(); ++i) {
         const Participant& ia = partie.getAdversaire(i);
@@ -161,8 +160,7 @@ void afficherTourAdversaires(std::ostream& out, const Partie& partie) {
     }
 }
 
-// Phase de pose : si la combinaison carte/face n'a aucun emplacement valide, on ne fait rien et la phase
-// reste POSE, ce qui redemande un choix à la boucle de Console::lancer.
+// pose : si la carte n'a aucun emplacement, on reste en phase POSE et le joueur rechoisit
 void jouerPose(std::istream& in, std::ostream& out, Partie& partie) {
     const Joueur& joueur = partie.getJoueurCourant();
     const auto& main = joueur.getMain();
@@ -198,7 +196,7 @@ void jouerPose(std::istream& in, std::ostream& out, Partie& partie) {
     }
 }
 
-// Toutes les pioches possibles ce tour-ci (cartes visibles + sommets) ; la liste vide signifie que les pioches sont épuisées.
+// toutes les pioches possibles (cartes visibles + sommets), liste vide si tout est épuisé
 std::vector<Choix> choixDePioche(const Partie& partie) {
     std::vector<Choix> choix;
     for (const TypePioche type : {TypePioche::RESSOURCE, TypePioche::DORURE}) {
@@ -258,7 +256,7 @@ std::vector<std::string> saisirJoueurs(std::istream& in, std::ostream& out, bool
     return noms;
 }
 
-// Chaque joueur choisit la face de sa carte de départ et son objectif secret à tour de rôle, écran masqué entre deux.
+// chaque joueur choisit sa carte de départ et son objectif secret, écran masqué entre deux
 void miseEnPlace(std::istream& in, std::ostream& out, Partie& partie) {
     for (int i = 0; i < partie.getNbJoueurs(); ++i) {
         const std::string& nom = partie.getJoueur(i).getNom();
@@ -285,8 +283,7 @@ void miseEnPlace(std::istream& in, std::ostream& out, Partie& partie) {
     partie.commencer();
 }
 
-// Départage (calculé par Partie) : plus de points d'objectifs en cas d'égalité, sinon victoire partagée.
-// En solo, une égalité avec l'adversaire est comptée comme une défaite (voir Partie::isAdversaireBattu).
+// départage fait par Partie (en solo, une égalité avec Tybor est une défaite)
 void afficherResultats(std::ostream& out, const Partie& partie) {
     out << "\n\nLa partie est terminee !\n\n";
 
@@ -353,7 +350,7 @@ Partie* ouvrirPartie(std::istream& in, std::ostream& out) {
     bool tyborDifficile = false;
     const std::vector<std::string> noms = saisirJoueurs(in, out, tyborDifficile);
 
-    // L'interface choisit l'adversaire du mode solo : pour une autre IA, changer seulement cette ligne
+    // adversaire du mode solo (pour une autre IA, changer cette ligne)
     Participant* adversaire = nullptr;
     if (noms.size() == 1)
         adversaire = new Tybor(tyborDifficile);
@@ -364,7 +361,7 @@ Partie* ouvrirPartie(std::istream& in, std::ostream& out) {
 
 namespace Console {
 
-// Boucle principale : pose puis pioche jusqu'à la phase TERMINEE. Flux injectés (in/out) pour rester testable.
+// boucle principale : pose puis pioche jusqu'à la fin de la partie
 void lancer(std::istream& in, std::ostream& out) {
     out << "Bienvenue dans Codex Naturalis !\n\n";
     Partie* partie = nullptr;

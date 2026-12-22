@@ -68,8 +68,7 @@ QWidget* VueObjectifs::creerVueObjectif(const Objectif& objectif, QWidget* paren
     points->setFixedWidth(48);
     layout->addWidget(points);
 
-    // Les motifs sont dessinés avec des carrés de couleur. Tous les autres objectifs (y compris
-    // ceux d'une future extension) sont décrits par leur toString(), sans connaître leur classe.
+    // les motifs sont dessinés avec des carrés de couleur, les autres objectifs avec leur toString()
     if (const auto* motif = dynamic_cast<const ObjectifMotif*>(&objectif)) {
         // Le motif est dessiné avec des petits carrés de la couleur du règne (y vers le haut)
         const auto& positions = motif->getPositions();

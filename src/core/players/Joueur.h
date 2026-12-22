@@ -12,7 +12,7 @@ class Pioche;
 class Joueur : public Participant {
 private:
     Manuscrit manuscrit;
-    // pointeurs non possédés : Partie libère les cartes avec GameFactory::liberer, une seule fois
+    // c'est Partie qui libère les cartes
     std::vector<const CartePiochable*> main;
 
 public:

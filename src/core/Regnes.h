@@ -4,9 +4,8 @@
 #include <vector>
 #include "Types.h"
 
-// Toutes les informations sur un règne (et plus bas sur un objet), rassemblées à un seul endroit.
-// Pour ajouter un règne (par exemple un règne aquatique dans une extension) :
-// ajouter la valeur dans l'enum Resource (Types.h) et une ligne dans Regnes.cpp.
+// nom, abréviation et couleur de chaque règne (et plus bas de chaque objet)
+// pour ajouter un règne : une valeur dans Resource (Types.h) et une ligne dans Regnes.cpp
 struct InfoRegne {
     Resource regne;
     std::string cleJson;      // écriture dans les fichiers assets/*.json, ex. "VEGETAL"

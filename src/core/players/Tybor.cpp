@@ -46,7 +46,7 @@ bool Tybor::correspondAUnObjectifCommun(const CartePiochable& carte) const {
     return false;
 }
 
-// Applique à une colonne (une carte dorure + une carte ressource visibles) la règle de Tybor, par priorité décroissante.
+// applique la règle de Tybor à une colonne (une dorure + une ressource visibles)
 void Tybor::resoudreColonne(size_t indexColonne, Pioche& piocheRessource, Pioche& piocheDorure) {
     const auto& visiblesDor = piocheDorure.getVisibles();
     const auto& visiblesRes = piocheRessource.getVisibles();
@@ -107,7 +107,7 @@ void Tybor::jouerTour(Pioche& piocheRessource, Pioche& piocheDorure) {
     dernierTour += "\n";
 }
 
-// Pas de manuscrit, donc pas d'évaluation d'objectifs : son score est simplement ses points accumulés.
+// pas de manuscrit donc pas d'objectifs à évaluer : son score = ses points
 int Tybor::calculerScoreFinal() const {
 
     return static_cast<int>(score);

@@ -10,11 +10,11 @@ class Pioche;
 class Objectif;
 class Face;
 
-// Adversaire automatique du mode solo : il n'a ni manuscrit ni main, il collecte des cartes et marque des points.
+// Adversaire du mode solo : pas de manuscrit ni de main, il collecte des cartes et marque des points
 class Tybor : public Participant {
 private:
     // Cartes collectees par Tybor
-    // (pointeurs non possédés, libérés par Partie via GameFactory::liberer)
+    // (libérées par Partie)
     std::vector<const CartePiochable*> cartesCollectees;
     std::map<Resource, int> compteurRegnes;
     std::string dernierTour;   // description du dernier tour, remplie par jouerTour

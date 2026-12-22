@@ -11,7 +11,7 @@ void Participant::ajouterPoints(const unsigned int points) {
     score += points;
 }
 
-// On stocke seulement le pointeur : l'objectif reste la propriété de Partie.
+// on garde juste le pointeur, c'est Partie qui libère l'objectif
 void Participant::ajouterObjectif(const Objectif* obj) {
     if (!obj) {
         throw std::invalid_argument("Objectif nul invalide.");
@@ -19,7 +19,7 @@ void Participant::ajouterObjectif(const Objectif* obj) {
     objectifs.push_back(obj);
 }
 
-// Les cartes sont ignorées ici : seules les classes filles savent où les ranger.
+// les cartes sont gérées dans Joueur et Tybor
 void Participant::restaurer(const unsigned int nouveauScore,
                             const std::vector<const Objectif*>& nouveauxObjectifs,
                             const std::vector<const CartePiochable*>& /*cartes*/) {

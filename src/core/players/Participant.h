@@ -14,13 +14,13 @@ class Participant {
 protected:
     explicit Participant(const std::string& nom);
     unsigned int score;
-    // pointeurs non possédés : les objectifs appartiennent à Partie (libérés par GameFactory::liberer, une seule fois)
+    // les objectifs appartiennent à Partie, qui les libère
     std::vector<const Objectif*> objectifs;
 
 public:
     virtual ~Participant() = default;
 
-    // classe de base polymorphe manipulée par pointeur : pas de copie
+    // pas de copie
     Participant(const Participant&) = delete;
     Participant& operator=(const Participant&) = delete;
 
@@ -37,13 +37,11 @@ public:
 
     virtual int calculerScoreFinal() const = 0;
 
-    // Ce qu'a fait le participant à son dernier tour, pour l'afficher sans connaître sa classe.
-    // Vide par défaut (un joueur humain voit lui-même ce qu'il fait).
+    // ce qu'a fait le participant à son dernier tour (vide pour un joueur humain)
     virtual std::string decrireDernierTour() const { return ""; }
 
     // ----- Sauvegarde / chargement -----
-    // Cartes que le participant a devant lui : la main d'un joueur, les cartes collectées par Tybor.
-    // Vide par défaut : une IA qui garde des cartes redéfinit getCartes et restaurer.
+    // cartes du participant : la main d'un joueur ou les cartes collectées par Tybor
     virtual std::vector<const CartePiochable*> getCartes() const { return {}; }
     // Remplace l'état du participant par celui de la sauvegarde
     virtual void restaurer(unsigned int nouveauScore,

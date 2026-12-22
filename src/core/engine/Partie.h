@@ -32,8 +32,7 @@ class Partie {
     // ----- Participants -----
     GameMode mode;
     std::vector<Joueur*> joueurs;   // joueurs humains, créés avec new, détruits dans ~Partie
-    // Adversaires automatiques (Tybor en solo, vide en multijoueur), créés avec new, détruits dans ~Partie.
-    // Partie ne connaît que Participant : une nouvelle IA est une nouvelle classe fille de Participant.
+    // adversaires automatiques (Tybor en solo, vide en multijoueur), détruits dans ~Partie
     std::vector<Participant*> adversaires;
  
     std::vector<const Objectif*> objectifsCommuns; 
@@ -59,8 +58,8 @@ class Partie {
     void restaurer(const nlohmann::json& j);   // utilisée par charger()
  
 public:
-    // 1 nom + un adversaire automatique = mode solo, 2 à 4 noms sans adversaire = multijoueur.
-    // L'adversaire est créé par l'interface (ex. new Tybor(difficile)) ; Partie le détruit.
+    // 1 nom + un adversaire = solo, 2 à 4 noms sans adversaire = multijoueur
+    // l'adversaire est créé par l'interface (new Tybor(...)) et détruit par Partie
     explicit Partie(const std::vector<std::string>& nomsJoueurs, Participant* adversaire = nullptr);
     ~Partie();
  
@@ -106,11 +105,10 @@ public:
     // Écrit toute la partie dans un fichier JSON (possible dans n'importe quelle phase)
     void sauvegarder(const std::string& fichier) const;
     static bool sauvegardeExiste(const std::string& fichier);
-    // Vrai si la sauvegarde est une partie solo : il faut alors donner un adversaire à charger()
+    // vrai si la sauvegarde est une partie solo (il faut alors un adversaire pour charger())
     static bool sauvegardeEnSolo(const std::string& fichier);
-    // Recrée la partie sauvegardée ; l'appelant doit détruire la Partie renvoyée (delete).
-    // L'adversaire est pris en charge comme dans le constructeur : détruit par Partie, ou ici en cas d'erreur.
-    // Lève std::runtime_error si le fichier est absent ou invalide.
+    // recrée la partie sauvegardée (à détruire avec delete)
+    // lève std::runtime_error si le fichier est absent ou invalide
     static Partie* charger(const std::string& fichier, Participant* adversaire = nullptr);
     static void supprimerSauvegarde(const std::string& fichier);
 };

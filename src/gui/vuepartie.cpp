@@ -378,7 +378,7 @@ void VuePartie::rafraichirTout() {
 
 }
 
-// Score de Tybor (0 s'il n'y a pas d'adversaire), pour savoir combien il a gagné pendant son tour
+// score de Tybor (0 sans adversaire), pour voir ce qu'il a gagné pendant son tour
 int VuePartie::scoreTybor() const {
     if (partie.getNbAdversaires() == 0) return 0;
     return static_cast<int>(partie.getAdversaire(0).getScore());
@@ -390,7 +390,7 @@ void VuePartie::apresAction(int joueurAvant, int scoreTyborAvant) {
     if (tourFini) {
         afficherTourTybor(scoreTyborAvant);
 
-        // sauvegarde automatique à la fin de chaque tour (une erreur ici ne doit pas bloquer la partie)
+        // sauvegarde automatique à la fin de chaque tour (si ça rate, on continue quand même)
         try {
             if (partie.getPhase() == Phase::TERMINEE)
                 Partie::supprimerSauvegarde(fichierSauvegarde);
