@@ -7,15 +7,18 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 
 set(PROJECT_SOURCES
         main.cpp
-        mainwindow.cpp
-        mainwindow.h
-        mainwindow.ui
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(Codex_GUI
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
+        vuecarte.h vuecarte.cpp
+        vuepartie.h vuepartie.cpp
+        vueparametres.h vueparametres.cpp
+        vuescores.h vuescores.cpp
+        vueobjectifs.h vueobjectifs.cpp
+        vuefinpartie.h vuefinpartie.cpp
     )
 endif()
 
@@ -31,3 +34,10 @@ install(TARGETS Codex_GUI
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(Codex_GUI)
 endif()
+
+add_custom_command(TARGET Codex_GUI POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/assets"
+        "$<TARGET_FILE_DIR:Codex_GUI>/assets"
+)
+

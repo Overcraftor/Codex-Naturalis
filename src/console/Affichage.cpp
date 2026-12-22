@@ -1,0 +1,264 @@
+#include "Affichage.h"
+
+#include <algorithm>
+#include <map>
+#include <ostream>
+#include <string>
+#include <vector>
+
+#include "Types.h"
+#include "board/Manuscrit.h"
+#include "cards/Carte.h"
+#include "cards/Coin.h"
+#include "cards/Face.h"
+#include "engine/Pioche.h"
+#include "scoring/Objectif.h"
+#include "Regnes.h"
+
+namespace {
+
+// largeur intérieure d'un cadre (3 cadres tiennent en 100 colonnes)
+constexpr size_t LARGEUR_CARTE = 21;
+constexpr size_t PAR_LIGNE = 3;
+
+using Bloc = std::vector<std::string>;
+
+std::string nomRessource(const Resource r) {
+    return r == Resource::AUCUNE ? "???" : getInfoRegne(r).abreviation;
+}
+
+std::string nomObjet(const Object o) {
+    return o == Object::AUCUN ? "???" : getInfoObjet(o).abreviation;
+}
+
+// complète avec des espaces jusqu'à la largeur n
+std::string completer(const std::string& s, const size_t n) {
+    return s.size() >= n ? s : s + std::string(n - s.size(), ' ');
+}
+
+std::string centrer(const std::string& s, const size_t n) {
+    if (s.size() >= n) return s.substr(0, n);
+    const size_t gauche = (n - s.size()) / 2;
+    return std::string(gauche, ' ') + s + std::string(n - s.size() - gauche, ' ');
+}
+
+std::string texteCoin(const Coin& coin) {
+    if (!coin.isVisible()) return "XXX";
+    if (coin.getResource().has_value() && coin.getResource().value() != Resource::AUCUNE)
+        return nomRessource(coin.getResource().value());
+    if (coin.getObjet().has_value() && coin.getObjet().value() != Object::AUCUN)
+        return nomObjet(coin.getObjet().value());
+    return "...";
+}
+
+// getType() et getRegne() sont virtuelles
+std::string typeCarte(const Carte& carte) {
+    return carte.getType();
+}
+
+std::string regneCarte(const Carte& carte) {
+    return carte.getRegne() == Resource::AUCUNE ? "" : nomRessource(carte.getRegne());
+}
+
+std::string listeRessources(const std::vector<Resource>& ressources) {
+    std::string texte;
+    for (const Resource r : ressources) {
+        if (r == Resource::AUCUNE) continue;
+        if (!texte.empty()) texte += " ";
+        texte += nomRessource(r);
+    }
+    return texte;
+}
+
+std::string texteCout(const std::vector<Resource>& cout) {
+    std::map<Resource, int> quantites;
+    for (const Resource r : cout)
+        if (r != Resource::AUCUNE) quantites[r]++;
+    if (quantites.empty()) return "";
+
+    std::string texte = "Cout:";
+    for (const auto& [ressource, nombre] : quantites)
+        texte += " " + std::to_string(nombre) + nomRessource(ressource);
+    return texte;
+}
+
+// un coin est recouvert si la carte en diagonale a été posée après celle-ci
+// HG = (-1,+1), HD = (+1,+1), BG = (-1,-1), BD = (+1,-1)
+bool coinRecouvert(const Manuscrit& manuscrit, const Placement& p, const PositionCoin pos) {
+    int dx = 0;
+    int dy = 0;
+    switch (pos) {
+        case PositionCoin::HG: dx = -1; dy = +1; break;
+        case PositionCoin::HD: dx = +1; dy = +1; break;
+        case PositionCoin::BG: dx = -1; dy = -1; break;
+        case PositionCoin::BD: dx = +1; dy = -1; break;
+    }
+    const std::optional<Placement> voisin = manuscrit.getPlacement(p.x + dx, p.y + dy);
+    return voisin.has_value() && voisin->ordre > p.ordre;
+}
+
+// "Ressource CHA", "Dorure ANI" ou "Depart".
+std::string nomCarte(const Carte& carte) {
+    const std::string regne = regneCarte(carte);
+    return regne.empty() ? typeCarte(carte) : typeCarte(carte) + " " + regne;
+}
+
+// dessine une face dans un cadre de 6 lignes (manuscrit et placement servent à marquer ### sur les coins recouverts)
+Bloc dessinerCarte(const Carte& carte, const bool recto, const Manuscrit* manuscrit = nullptr, const Placement* placement = nullptr) {
+    const Face& face = recto ? carte.getRecto() : carte.getVerso();
+    const std::string bord = "+" + std::string(LARGEUR_CARTE, '-') + "+";
+
+    const auto coin = [&](const PositionCoin pos) {
+        if (manuscrit != nullptr && placement != nullptr && coinRecouvert(*manuscrit, *placement, pos))
+            return std::string("###");
+        return texteCoin(face.getCoin(pos));
+    };
+    const auto ligneCoins = [&](const PositionCoin gauche, const PositionCoin droite) {
+        return "|" + coin(gauche) + std::string(LARGEUR_CARTE - 6, ' ') + coin(droite) + "|";
+    };
+
+    // une ligne sous le titre : le coût (recto doré) ou le centre (verso)
+    std::string detail = texteCout(face.getCout());
+    const std::string centre = listeRessources(face.getCentre());
+    if (detail.empty() && !centre.empty())
+        detail = "Centre: " + centre;
+
+    return {
+        bord,
+        ligneCoins(PositionCoin::HG, PositionCoin::HD),
+        "|" + centrer(nomCarte(carte), LARGEUR_CARTE) + "|",
+        "|" + centrer(detail, LARGEUR_CARTE) + "|",
+        ligneCoins(PositionCoin::BG, PositionCoin::BD),
+        bord
+    };
+}
+
+Bloc avecTitre(const std::string& titre, Bloc bloc) {
+    bloc.insert(bloc.begin(), titre);
+    return bloc;
+}
+
+// Affiche des blocs de même hauteur côte à côte, PAR_LIGNE au maximum, avec une ligne vide entre deux rangées.
+void afficherBlocs(std::ostream& out, const std::vector<Bloc>& blocs) {
+    for (size_t debut = 0; debut < blocs.size(); debut += PAR_LIGNE) {
+        if (debut > 0) out << '\n';
+        const size_t fin = std::min(debut + PAR_LIGNE, blocs.size());
+        for (size_t l = 0; l < blocs[debut].size(); ++l) {
+            std::string ligne;
+            for (size_t i = debut; i < fin; ++i) {
+                // + 2 pour les bordures, + 2 pour l'espace entre colonnes
+                ligne += completer(blocs[i][l], LARGEUR_CARTE + 4);
+            }
+            while (!ligne.empty() && ligne.back() == ' ') ligne.pop_back();
+            out << ligne << '\n';
+        }
+    }
+}
+
+void afficherUnePioche(std::ostream& out, const std::string& nom, const Pioche& pioche) {
+    out << nom << " :\n";
+
+    const auto& visibles = pioche.getVisibles();
+    if (visibles.empty())
+        out << "  aucune carte visible\n";
+
+    std::vector<Bloc> blocs;
+    for (size_t i = 0; i < visibles.size(); ++i)
+        blocs.push_back(avecTitre("[" + std::to_string(i + 1) + "]", dessinerCarte(*visibles[i], true)));
+    afficherBlocs(out, blocs);
+
+    // seul le dos (le règne) de la carte du dessus est connu
+    if (const CartePiochable* sommet = pioche.getSommet()) {
+        const int reste = pioche.getNbReserve();
+        out << "  dessus de la pile : dos " << nomRessource(sommet->getRegne()) << ", " << reste
+            << (reste > 1 ? " cartes restantes\n" : " carte restante\n");
+    } else {
+        out << "  la pile est vide\n";
+    }
+}
+
+}
+
+namespace Affichage {
+
+void afficherCarte(std::ostream& out, const Carte& carte, const bool recto) {
+    afficherBlocs(out, {avecTitre(recto ? "recto" : "verso", dessinerCarte(carte, recto))});
+}
+
+void afficherMain(std::ostream& out, const std::vector<const CartePiochable*>& main) {
+    if (main.empty()) {
+        out << "Vous n'avez plus de cartes en main.\n";
+        return;
+    }
+
+    // seul le recto est dessiné, le verso est résumé sous le cadre
+    std::vector<Bloc> blocs;
+    for (size_t i = 0; i < main.size(); ++i) {
+        Bloc bloc = avecTitre("[" + std::to_string(i + 1) + "] " + nomCarte(*main[i]), dessinerCarte(*main[i], true));
+        bloc.push_back("verso : centre " + listeRessources(main[i]->getVerso().getCentre()));
+        blocs.push_back(bloc);
+    }
+    afficherBlocs(out, blocs);
+}
+
+void afficherPioches(std::ostream& out, const Pioche& ressources, const Pioche& dorures) {
+    afficherUnePioche(out, "Pioche ressources", ressources);
+    out << '\n';
+    afficherUnePioche(out, "Pioche dorures", dorures);
+}
+
+void afficherManuscrit(std::ostream& out, const Manuscrit& manuscrit) {
+    const auto& grille = manuscrit.getGrille();
+    if (grille.empty()) {
+        out << "Votre manuscrit est vide.\n";
+        return;
+    }
+
+    // liste par ordre de pose, plus lisible qu'une grille en console
+    std::vector<Placement> placements;
+    for (const auto& [coords, placement] : grille)
+        placements.push_back(placement);
+    std::sort(placements.begin(), placements.end(),
+              [](const Placement& a, const Placement& b) { return a.ordre < b.ordre; });
+
+    std::vector<Bloc> blocs;
+    for (const Placement& p : placements) {
+        const std::string titre = "#" + std::to_string(p.ordre + 1) + " en (" + std::to_string(p.x) + ","
+                                  + std::to_string(p.y) + ") " + (p.recto ? "recto" : "verso");
+        blocs.push_back(avecTitre(titre, dessinerCarte(*p.carte, p.recto, &manuscrit, &p)));
+    }
+    afficherBlocs(out, blocs);
+}
+
+void afficherInventaire(std::ostream& out, const Manuscrit& manuscrit) {
+    out << "Ressources :";
+    for (size_t i = 0; i < getRegnes().size(); ++i)
+        out << (i == 0 ? " " : " | ") << getRegnes()[i].abreviation << " " << manuscrit.compter(getRegnes()[i].regne);
+    out << '\n';
+    out << "Objets     :";
+    for (size_t i = 0; i < getObjets().size(); ++i)
+        out << (i == 0 ? " " : " | ") << getObjets()[i].abreviation << " " << manuscrit.compter(getObjets()[i].objet);
+    out << '\n';
+}
+
+// Objectif::afficher appelle toString(), redéfinie par chaque type
+void afficherObjectif(std::ostream& out, const Objectif& objectif) {
+    objectif.afficher(out);
+}
+
+void afficherLegende(std::ostream& out) {
+    out << "Comment lire les cartes :\n"
+           "  XXX : pas de coin a cet endroit, on ne peut pas poser une carte par-dessus.\n"
+           "  ... : coin libre mais vide, on peut le recouvrir.\n"
+           "  ### : coin deja recouvert par une autre carte.\n"
+           "  VEG, ANI, CHA, INS : les ressources (vegetal, animal, champignon, insecte).\n"
+           "  PLU, ENC, PAR : les objets (plume, encrier, parchemin).\n"
+           "  haut : le coin haut-gauche puis le coin haut-droit.\n"
+           "  bas : le coin bas-gauche puis le coin bas-droit.\n";
+}
+
+void afficherRappel(std::ostream& out) {
+    out << "Rappel : XXX pas de coin, ... vide, ### recouvert, VEG/ANI/CHA/INS ressources, PLU/ENC/PAR objets\n";
+}
+
+}
