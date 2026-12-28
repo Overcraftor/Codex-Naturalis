@@ -71,3 +71,6 @@ Testing/
 build/*
 .qtcreator
 .idea/
+# sauvegarde de partie et dossiers locaux
+sauvegarde.json
+.claude/

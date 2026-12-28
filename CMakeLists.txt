@@ -15,3 +15,6 @@ find_package(Qt6 COMPONENTS Widgets REQUIRED)
 add_subdirectory(src/core)
 add_subdirectory(src/console)
 add_subdirectory(src/gui)
+# tests du cœur du jeu : ctest dans le dossier de build
+enable_testing()
+add_subdirectory(tests)

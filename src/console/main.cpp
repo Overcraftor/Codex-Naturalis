@@ -1,6 +1,9 @@
 #include <iostream>
 
+#include "Console.h"
+
 int main()
 {
-    std::cout << "Hello word";
+    Console::lancer(std::cin, std::cout);
+    return 0;
 }
